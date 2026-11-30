@@ -94,6 +94,7 @@ form.cmd { background: var(--surface); border: 1px solid var(--border); border-r
 .field .pair { display: flex; gap: 6px; }
 .field small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
 .field .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.field small.teams-note { color: var(--text); font-weight: 600; margin-top: 4px; }
 .field.bool label { font-weight: 600; display: flex; gap: 8px; align-items: center; }
 .invalid { outline: 2px solid var(--danger); outline-offset: 0; }
 .field-error { color: var(--danger); font-size: 13px; margin-top: 2px; white-space: pre-line; }

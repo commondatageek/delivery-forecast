@@ -120,6 +120,12 @@ export function check(ev) {
     el('h4', {}, el('a', { href: `#/${CHECK_LINKS[x.command] ?? x.command}`, text: x.command })),
     el('div', { text: x.status })));
   const out = [el('p', { text: `Read ${r.issues} issues from ${r.input}` }), el('div', { class: 'cards' }, cards)];
+  if (r.teams.length > 1) {
+    out.push(el('h4', { style: 'margin: 16px 0 4px', text: `Teams: ${r.teams.length}` }),
+      el('p', { class: 'muted', style: 'margin: 0 0 6px', text: 'Every forecast and flow report asks which team you mean (Teams field), or "all" to combine them.' }),
+      table([{ label: 'Team' }, { label: 'Issues', num: true }, { label: 'Completed', num: true }],
+        r.teams.map((t) => [t.name, String(t.issues), String(t.completed)])));
+  }
   if (r.exclusions) {
     const e = r.exclusions;
     if (e.invalid) {

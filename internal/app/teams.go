@@ -11,27 +11,11 @@ import (
 // AllTeams is the -teams value that selects every team, combined.
 const AllTeams = "all"
 
-// DistinctTeamKeys returns the sorted, deduplicated, non-empty team keys
-// present in items — the in-memory equivalent of Store.DistinctTeamKeys, so
-// the team list works identically for every source.
-func DistinctTeamKeys(items []issues.Issue) []string {
-	seen := make(map[string]bool)
-	var keys []string
-	for _, it := range items {
-		if it.TeamKey == "" || seen[it.TeamKey] {
-			continue
-		}
-		seen[it.TeamKey] = true
-		keys = append(keys, it.TeamKey)
-	}
-	sort.Strings(keys)
-	return keys
-}
-
 // TeamCount is one team in an issue set and how many issues it holds.
 type TeamCount struct {
-	Team   string // as first spelled in the data; issues.NoTeam for issues without a team
-	Issues int
+	Team      string // as first spelled in the data; issues.NoTeam for issues without a team
+	Issues    int
+	Completed int // of Issues, how many are completed (Issue.IsCompleted)
 }
 
 // foldTeam is the form team names are compared in: case and surrounding
@@ -63,6 +47,9 @@ func TeamCounts(items []issues.Issue) []TeamCount {
 			out = append(out, TeamCount{Team: name})
 		}
 		out[i].Issues++
+		if it.IsCompleted() {
+			out[i].Completed++
+		}
 	}
 	none := foldTeam(issues.NoTeam)
 	sort.SliceStable(out, func(i, j int) bool {

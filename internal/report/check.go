@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/commondatageek/delivery-forecast/internal/app"
 )
@@ -57,4 +58,29 @@ func ExclusionsLines(r app.ExclusionsReport) []string {
 		lines = append(lines, "engineers ok")
 	}
 	return lines
+}
+
+// Teams writes the teams section of the `check` report: each team with its
+// issue counts, and that analysis commands will ask for -teams. It writes
+// nothing for at most one team, where there is no choice to make.
+func Teams(w io.Writer, teams []app.TeamCount) {
+	if len(teams) < 2 {
+		return
+	}
+	fmt.Fprintf(w, "Teams: %d; sim, aging, cfd, history and count need -teams <name>, or -teams %s to combine them\n", len(teams), app.AllTeams)
+	nameWidth, issueWidth := 0, 0
+	for _, t := range teams {
+		nameWidth = max(nameWidth, utf8.RuneCountInString(t.Team))
+		issueWidth = max(issueWidth, len(fmt.Sprint(t.Issues)))
+	}
+	for _, t := range teams {
+		fmt.Fprintf(w, "  %-*s  %*d %s, %d completed\n", nameWidth, t.Team, issueWidth, t.Issues, plural(t.Issues, "issue", "issues"), t.Completed)
+	}
+}
+
+func plural(n int, one, many string) string {
+	if n == 1 {
+		return one
+	}
+	return many
 }

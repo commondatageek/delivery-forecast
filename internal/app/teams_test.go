@@ -8,23 +8,6 @@ import (
 	"github.com/commondatageek/delivery-forecast/issues"
 )
 
-func TestDistinctTeamKeys(t *testing.T) {
-	items := []issues.Issue{
-		{TeamKey: "ENG"}, {TeamKey: "DATA"}, {TeamKey: "ENG"}, {TeamKey: ""},
-	}
-	got := DistinctTeamKeys(items)
-	want := []string{"DATA", "ENG"}
-	if len(got) != len(want) {
-		t.Fatalf("got %v, want %v", got, want)
-	}
-	for i := range want {
-		if got[i] != want[i] {
-			t.Errorf("got %v, want %v", got, want)
-			break
-		}
-	}
-}
-
 // teamIssues builds one issue per team key, identified "<key>-<n>".
 func teamIssues(keys ...string) []issues.Issue {
 	out := make([]issues.Issue, len(keys))
@@ -35,8 +18,13 @@ func teamIssues(keys ...string) []issues.Issue {
 }
 
 func TestTeamCounts(t *testing.T) {
-	got := TeamCounts(teamIssues("eng", "", "Data", "ENG", " ", "data", "Ops"))
-	want := []TeamCount{{"Data", 2}, {"eng", 2}, {"Ops", 1}, {issues.NoTeam, 2}}
+	items := teamIssues("eng", "", "Data", "ENG", " ", "data", "Ops")
+	items[0].Status = issues.StatusCompleted     // eng
+	items[1].CompletedAt = localDay(2025, 1, 2)  // (none)
+	items[5].Status = issues.StatusCompleted     // data
+	items[6].Status = issues.StatusCanceled      // Ops: canceled is not completed
+	got := TeamCounts(items)
+	want := []TeamCount{{"Data", 2, 1}, {"eng", 2, 1}, {"Ops", 1, 0}, {issues.NoTeam, 2, 1}}
 	if !reflect.DeepEqual(got, want) {
 		t.Errorf("TeamCounts = %v, want %v", got, want)
 	}

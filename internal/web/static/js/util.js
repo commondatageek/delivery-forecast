@@ -2,6 +2,11 @@
 // characters, so nothing here ever assigns markup: elements are built with
 // createElement and text goes in as text nodes.
 
+// How the server names issues with no team, and the -teams value that
+// combines every team (issues.NoTeam and app.AllTeams).
+export const NO_TEAM = '(none)';
+export const ALL_TEAMS = 'all';
+
 /** el(tag, props, ...children): props are properties/attributes/listeners. */
 export function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);

@@ -1,6 +1,6 @@
 # Implementation plan: team scoping
 
-Status: **Phases A, B and C implemented** (2026-11-29); Phase D planned.
+Status: **implemented** (Phases A–D, 2026-11-29).
 Written 2026-11-29.
 
 One file can hold several teams' (or work queues') issues — a Jira export of
@@ -228,7 +228,13 @@ a count of 0.
     `templates/jira-cloud-csv.yaml`; a "Team" section in
     `docs/IMPORT_MAPPING.md`.
 
-### Phase D — discovery and polish
+### Phase D — discovery and polish — done
+
+As built: `check` prints the teams block only when there is more than one
+team, so single-team `check` output is unchanged. `app.DistinctTeamKeys` is
+gone (`TeamCounts` replaced its last caller). The summary and `check` JSON
+carry teams as `{name, issues, completed}`. Most of step 16's docs had
+already landed with Phases A–C.
 
 14. **`check` prints a teams block** (name, issue count, completed count) and,
     when there is more than one, the line "analysis commands need -teams".

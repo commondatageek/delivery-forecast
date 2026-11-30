@@ -268,7 +268,7 @@ subcommands unless noted.
 If your data spans several teams, `sim`, `aging`, `cfd`, `count`, and `history`
 stop and list them until you choose with `-teams` (`-teams all` combines them on
 purpose). Issues with no team are listed and selected as `(none)`, and a name
-that matches no team is an error. Reports then start with a `Scope:` line
+that matches no team is an error (`forecast check` lists the names). Reports then start with a `Scope:` line
 naming the teams and how many issues they cover. For `sim`, the sample pool
 (and `sim backtest`'s issue set) is built from the chosen teams only. With one team, `-teams` is
 optional and nothing changes. Every other flag is listed under its command
@@ -287,6 +287,14 @@ A `-sample-end` is exclusive: `2025-03-15` stops at the start of that day.
 
 Reads a source and reports, per command, whether the issues support it. Run it
 first against any new export; see the sample output in [Quick start](#quick-start).
+When the source holds more than one team, it also lists them with their issue
+and completed counts, which are the names `-teams` takes:
+
+```
+Teams: 2; sim, aging, cfd, history and count need -teams <name>, or -teams all to combine them
+  DATA  7 issues, 4 completed
+  ENG   5 issues, 3 completed
+```
 
 ```bash
 forecast check -input issues.csv

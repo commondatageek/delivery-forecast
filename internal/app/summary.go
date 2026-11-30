@@ -10,7 +10,7 @@ import (
 // DatasetSummary describes a loaded issue set for the web UI's pickers.
 type DatasetSummary struct {
 	Issues          int
-	Teams           []string         // DistinctTeamKeys
+	Teams           []TeamCount      // TeamCounts
 	Projects        []ProjectSummary // sorted by name; "" project omitted
 	Assignees       []string         // sorted, non-empty
 	EarliestCreated time.Time        // zero if none
@@ -28,7 +28,7 @@ type ProjectSummary struct {
 func Summarize(items []issues.Issue) DatasetSummary {
 	s := DatasetSummary{
 		Issues:    len(items),
-		Teams:     DistinctTeamKeys(items),
+		Teams:     TeamCounts(items),
 		Readiness: CheckReadiness(items),
 	}
 

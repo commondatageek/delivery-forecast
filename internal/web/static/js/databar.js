@@ -1,5 +1,5 @@
 import { apiGet, upload } from './api.js';
-import { el, clear, debounce, storageGet, storageSet } from './util.js';
+import { el, clear, debounce, storageGet, storageSet, NO_TEAM } from './util.js';
 
 const STORE_KEY = 'forecast.input';
 
@@ -39,7 +39,8 @@ export function createDataBar(container, defaults) {
     showChip('loading…', '');
     try {
       summary = await apiGet('/api/datasets/summary?input=' + encodeURIComponent(v));
-      const teams = summary.teams.length ? summary.teams.join(', ') : 'no teams';
+      const named = summary.teams.map((t) => t.name).filter((n) => n !== NO_TEAM);
+      const teams = named.length ? summary.teams.map((t) => t.name).join(', ') : 'no teams';
       const range = summary.earliest_created ? ` · created ${summary.earliest_created}–updated ${summary.latest_updated}` : '';
       showChip(`${summary.issues} issues · ${teams}${range}`, '', () => { detail.hidden = !detail.hidden; });
       clear(detail).append(...summary.readiness.map((r) => el('li', {}, `${r.command}: ${r.status}`)));

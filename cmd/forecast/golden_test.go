@@ -109,6 +109,8 @@ func goldenCases() []goldenCase {
 		c("history-multiteam-text", cmdHistory, "-input @M -start 2025-03-01 -end 2025-03-15 -format text -teams ENG"),
 		c("check-clean", cmdCheck, "-input @S"),
 		c("check-exclusions", cmdCheck, "-input @M -exclusions @X"),
+		c("check-multiteam", cmdCheck, "-input @M"),
+		c("check-no-team", cmdCheck, "-input @P"),
 		c("check-bad-exclusions", cmdCheck, "-input @S -exclusions @B"),
 		c("import-dry-run", cmdImport, "-from @J -map testdata/golden/jira-mapping.yaml -dry-run"),
 		c("import-team-rule", cmdImport, "-from @J -map testdata/golden/team-jira-mapping.yaml -dry-run"),

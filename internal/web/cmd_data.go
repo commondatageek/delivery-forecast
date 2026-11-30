@@ -40,6 +40,7 @@ func prepareCheck(rc *runContext, b any) (*runner, error) {
 	return &runner{run: func(events) (*runOutput, error) {
 		out := &runOutput{}
 		readiness := app.CheckReadiness(ds.issues)
+		teams := app.TeamCounts(ds.issues)
 		var excReport *app.ExclusionsReport
 		if excPath != "" {
 			exc, err := source.ReadExclusions(excPath)
@@ -50,10 +51,11 @@ func prepareCheck(rc *runContext, b any) (*runner, error) {
 		if excReport != nil {
 			excDTO = newExclusionsDTO(excPath, *excReport)
 		}
-		out.Result = newCheckDTO(r.InputPath, len(ds.issues), readiness, excDTO)
+		out.Result = newCheckDTO(r.InputPath, len(ds.issues), readiness, teams, excDTO)
 		out.Exports = map[string]export{
 			"text": textExport(func(w io.Writer) error {
 				report.Check(w, len(ds.issues), r.InputPath, readiness)
+				report.Teams(w, teams)
 				if excReport != nil {
 					report.Exclusions(w, excPath, *excReport)
 				}

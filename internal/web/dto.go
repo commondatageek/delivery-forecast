@@ -383,10 +383,26 @@ func newImportDTO(res source.ImportResult, ready []app.CheckResult) importDTO {
 	return d
 }
 
+// teamDTO is one team of a loaded issue set (app.TeamCount).
+type teamDTO struct {
+	Name      string `json:"name"`
+	Issues    int    `json:"issues"`
+	Completed int    `json:"completed"`
+}
+
+func newTeamDTOs(teams []app.TeamCount) []teamDTO {
+	out := make([]teamDTO, 0, len(teams))
+	for _, t := range teams {
+		out = append(out, teamDTO{t.Team, t.Issues, t.Completed})
+	}
+	return out
+}
+
 type checkDTO struct {
 	Input      string         `json:"input"`
 	Issues     int            `json:"issues"`
 	Readiness  []readinessDTO `json:"readiness"`
+	Teams      []teamDTO      `json:"teams"`
 	Exclusions *exclusionsDTO `json:"exclusions"`
 }
 
@@ -410,8 +426,8 @@ func newExclusionsDTO(path string, r app.ExclusionsReport) *exclusionsDTO {
 	return d
 }
 
-func newCheckDTO(input string, n int, ready []app.CheckResult, exc *exclusionsDTO) checkDTO {
-	d := checkDTO{Input: input, Issues: n, Readiness: []readinessDTO{}, Exclusions: exc}
+func newCheckDTO(input string, n int, ready []app.CheckResult, teams []app.TeamCount, exc *exclusionsDTO) checkDTO {
+	d := checkDTO{Input: input, Issues: n, Readiness: []readinessDTO{}, Teams: newTeamDTOs(teams), Exclusions: exc}
 	for _, r := range ready {
 		d.Readiness = append(d.Readiness, readinessDTO{r.Command, r.Excluded, r.Status})
 	}

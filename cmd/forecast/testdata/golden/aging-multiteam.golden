@@ -1,4 +1,6 @@
 ==== stdout
+Scope: all 2 teams (12 issues)
+
 Cycle time distribution: 7 completed issues (2025-01-01 to 2025-03-15)  ·  P85: 13.0 days
 
 IDENTIFIER  TITLE  DAYS  PERCENTILE  MULTIPLIER  STATE    START DATE  ASSIGNEE
@@ -17,7 +19,6 @@ INFO  sample-end      2025-03-15                     CLI flag
 INFO  sample-start    2025-01-01                     CLI flag
 INFO  show-completed  false                          default
 INFO  stdin-format                                   default
-INFO  teams                                          default
-WARN  no -teams filter given; blending data across all 2 teams (DATA, ENG)
+INFO  teams           ALL                            CLI flag
 ==== error
 <nil>

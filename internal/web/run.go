@@ -55,10 +55,11 @@ type events interface {
 
 // runOutput is a finished run. Non-nil even alongside an error (Warnings valid).
 type runOutput struct {
-	Warnings []string
-	Result   any    // JSON DTO (dto.go)
-	Text     string // the first export's output; "" if that export is html
-	Exports  map[string]export
+	Warnings  []string
+	TeamScope string // app.TeamScope.Label(); "" when no -teams was given
+	Result    any    // JSON DTO (dto.go)
+	Text      string // the first export's output; "" if that export is html
+	Exports   map[string]export
 }
 
 // export renders one download from a stored result.
@@ -266,6 +267,7 @@ func (s *Server) handleRun(w http.ResponseWriter, r *http.Request) {
 		"run_id":   runID,
 		"command":  def.ID,
 		"warnings": nonNil(warnings),
+		"scope":    out.TeamScope,
 		"result":   out.Result,
 		"text":     out.Text,
 		"exports":  nonNil(formats),

@@ -28,7 +28,7 @@ func NewCount(fs *flag.FlagSet, now time.Time) *Count {
 	c.Input = AddInput(fs, true)
 	c.Milestones = fs.Bool("milestones", false, "add a per-milestone breakdown under each project")
 	c.UpdatedSince = fs.String("updated-since", defaultSince, `only include projects with an issue updated on/after this date (YYYY-MM-DD; or: now, yesterday, today, tomorrow, "-3 months")`)
-	c.Teams = AddTeams(fs, "comma-separated team keys to filter by (e.g. ENG,DESIGN); default: all teams")
+	c.Teams = AddTeams(fs, "comma-separated team keys to scope to (e.g. ENG,DESIGN), or \"all\" to combine every team; required when the data holds more than one team")
 	c.Config = AddConfig(fs)
 	return c
 }

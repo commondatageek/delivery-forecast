@@ -1,0 +1,13 @@
+==== stdout
+==== stderr
+INFO  effective flag values for this run:
+INFO  FLAG           VALUE                          SOURCE
+INFO  config                                        default
+INFO  db                                            default
+INFO  input          testdata/golden/multiteam.csv  CLI flag
+INFO  milestones     false                          default
+INFO  stdin-format                                  default
+INFO  teams          ALL,ENG                        CLI flag
+INFO  updated-since  2025-01-01                     CLI flag
+==== error
+-teams: "all" can't be combined with team names

@@ -23,6 +23,7 @@ type HistoryRequest struct {
 // HistoryResult is the outcome of RunHistory.
 type HistoryResult struct {
 	Warnings      []string
+	Scope         TeamScope
 	Result        history.Result
 	Start         time.Time
 	StartInferred bool
@@ -43,7 +44,14 @@ func RunHistory(req HistoryRequest) (*HistoryResult, error) {
 		return res, err
 	}
 
-	filtered := issues.Filter{Teams: req.Teams, Project: req.Project, Milestone: req.Milestone}.Apply(req.Issues)
+	// Teams first, on the whole loaded set, so the team rule doesn't depend
+	// on which project happens to be asked for.
+	scoped, scope, err := scopeTeams(req.Issues, req.Teams)
+	res.Scope = scope
+	if err != nil {
+		return res, err
+	}
+	filtered := issues.Filter{Project: req.Project, Milestone: req.Milestone}.Apply(scoped)
 	if len(filtered) == 0 {
 		switch {
 		case req.Milestone != "":
@@ -59,12 +67,6 @@ func RunHistory(req HistoryRequest) (*HistoryResult, error) {
 		default:
 			return res, &FieldError{Fields: []string{"teams"}, Msg: "no issues found for the given filters — check spelling"}
 		}
-	}
-
-	// Unlike aging/cfd/count, the blending warning here is computed on the
-	// filtered set, not the full one.
-	if msg := BlendingTeamsWarning(req.Teams, DistinctTeamKeys(filtered)); msg != "" {
-		res.Warnings = append(res.Warnings, msg)
 	}
 
 	historyIssues := toHistoryIssues(filtered)

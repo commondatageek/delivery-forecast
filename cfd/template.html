@@ -31,7 +31,7 @@
 </head>
 <body>
 <h1>Cumulative Flow Diagram</h1>
-<p class="meta">{{.WindowStart}} → {{.WindowEnd}} &nbsp;·&nbsp; {{.TotalIssues}} issues{{if .SkippedIssues}} &nbsp;·&nbsp; {{.SkippedIssues}} skipped (no created_at){{end}}</p>
+<p class="meta">{{if .Scope}}Scope: <strong>{{.Scope}}</strong> &nbsp;·&nbsp; {{end}}{{.WindowStart}} → {{.WindowEnd}} &nbsp;·&nbsp; {{.TotalIssues}} issues{{if .SkippedIssues}} &nbsp;·&nbsp; {{.SkippedIssues}} skipped (no created_at){{end}}</p>
 
 <div id="chart"></div>
 

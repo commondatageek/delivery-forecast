@@ -21,6 +21,7 @@ type AgingRequest struct {
 // AgingResult is the outcome of RunAging.
 type AgingResult struct {
 	Warnings   []string
+	Scope      TeamScope
 	Meta       aging.Meta
 	InProgress []aging.Item // sorted by AgeDays desc
 	Completed  []aging.Item // nil unless ShowCompleted; sorted by AgeDays desc
@@ -90,11 +91,11 @@ func RunAging(req AgingRequest) (*AgingResult, error) {
 	}
 	opts := req.Options
 
-	if msg := BlendingTeamsWarning(opts.Teams, DistinctTeamKeys(req.Issues)); msg != "" {
-		res.Warnings = append(res.Warnings, msg)
+	filtered, scope, err := scopeTeams(req.Issues, opts.Teams)
+	res.Scope = scope
+	if err != nil {
+		return res, err
 	}
-
-	filtered := issues.Filter{Teams: opts.Teams}.Apply(req.Issues)
 
 	agingCompleted := toAgingIssues(completedBetween(filtered, opts.SampleStart, opts.SampleEnd))
 
@@ -104,6 +105,7 @@ func RunAging(req AgingRequest) (*AgingResult, error) {
 	threshold := util.PercentileValue(cycleTimes, float64(opts.Percentile))
 
 	res.Meta = aging.Meta{
+		Scope:          scope.Label(),
 		Percentile:     opts.Percentile,
 		Threshold:      threshold,
 		SampleStart:    opts.SampleStart,

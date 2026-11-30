@@ -24,22 +24,27 @@ func cfdRequest(t *testing.T, teams ...string) CFDRequest {
 	}
 }
 
-func TestRunCFD_BlendingWarningOnlyWithoutTeams(t *testing.T) {
-	res, err := RunCFD(cfdRequest(t))
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := []string{"no -teams filter given; blending data across all 2 teams (DATA, ENG)"}
-	if !reflect.DeepEqual(res.Warnings, want) {
-		t.Errorf("Warnings = %q, want %q", res.Warnings, want)
+func TestRunCFD_TeamsRequiredForSeveralTeams(t *testing.T) {
+	_, err := RunCFD(cfdRequest(t))
+	var fe *FieldError
+	if !errors.As(err, &fe) || !strings.HasPrefix(fe.Msg, "this data holds 2 teams: DATA (3), ENG (2)") || !reflect.DeepEqual(fe.Fields, []string{"teams"}) {
+		t.Errorf("unscoped: err = %v, want FieldError on teams", err)
 	}
 
-	res, err = RunCFD(cfdRequest(t, "DATA"))
+	res, err := RunCFD(cfdRequest(t, "DATA"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(res.Warnings) != 0 {
-		t.Errorf("scoped run should not warn, got %q", res.Warnings)
+	if got := res.Scope.Label(); got != "team DATA (3 of 5 issues)" || len(res.Warnings) != 0 {
+		t.Errorf("Scope = %q, Warnings = %q", got, res.Warnings)
+	}
+
+	res, err = RunCFD(cfdRequest(t, AllTeams))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := res.Scope.Label(); got != "all 2 teams (5 issues)" || res.Health.TotalIssues != 5 {
+		t.Errorf("Scope = %q, TotalIssues = %d", got, res.Health.TotalIssues)
 	}
 }
 
@@ -56,19 +61,23 @@ func TestRunCFD_HealthCounts(t *testing.T) {
 	}
 }
 
-func TestRunCFD_EmptyTeamFilterWarns(t *testing.T) {
-	res, err := RunCFD(cfdRequest(t, "NOPE"))
+func TestRunCFD_UnknownTeamIsAnError(t *testing.T) {
+	_, err := RunCFD(cfdRequest(t, "NOPE"))
+	var fe *FieldError
+	if !errors.As(err, &fe) || fe.Msg != `-teams: no team "NOPE" in this data; teams are: DATA, ENG` || !reflect.DeepEqual(fe.Fields, []string{"teams"}) {
+		t.Errorf("err = %v, want FieldError on teams", err)
+	}
+}
+
+func TestRunCFD_NoIssuesWarns(t *testing.T) {
+	req := cfdRequest(t)
+	req.Issues = nil
+	res, err := RunCFD(req)
 	if err != nil {
 		t.Fatal(err)
 	}
-	found := false
-	for _, w := range res.Warnings {
-		if w == "no issues found for the given team filter" {
-			found = true
-		}
-	}
-	if !found {
-		t.Errorf("Warnings = %q, want the empty-filter warning", res.Warnings)
+	if want := []string{"no issues found for the given team filter"}; !reflect.DeepEqual(res.Warnings, want) {
+		t.Errorf("Warnings = %q, want %q", res.Warnings, want)
 	}
 }
 

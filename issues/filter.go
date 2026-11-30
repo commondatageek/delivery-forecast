@@ -2,9 +2,22 @@ package issues
 
 import "strings"
 
+// NoTeam is the name issues with an empty TeamKey are listed and selected
+// under.
+const NoTeam = "(none)"
+
+// Team returns the issue's TeamKey, or NoTeam when it has none.
+func (i Issue) Team() string {
+	if i.TeamKey == "" {
+		return NoTeam
+	}
+	return i.TeamKey
+}
+
 // Filter selects a subset of issues. A zero Filter matches everything.
 type Filter struct {
-	// Teams matches Issue.TeamKey, case-insensitively. Empty means all teams.
+	// Teams matches Issue.Team, case-insensitively, so NoTeam selects the
+	// issues with no team. Empty means all teams.
 	Teams []string
 	// Project matches Issue.ProjectName exactly. Empty means all projects.
 	Project string
@@ -26,7 +39,7 @@ func (f Filter) Apply(in []Issue) []Issue {
 
 	out := make([]Issue, 0, len(in))
 	for _, it := range in {
-		if len(teams) > 0 && !teams[strings.ToUpper(it.TeamKey)] {
+		if len(teams) > 0 && !teams[strings.ToUpper(it.Team())] {
 			continue
 		}
 		if f.Project != "" && it.ProjectName != f.Project {

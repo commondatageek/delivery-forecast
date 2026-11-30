@@ -1,4 +1,6 @@
 ==== stdout
+Scope: all 2 teams (12 issues)
+
 PROJECT        TEAM           ISSUES  MILESTONES
 Warehouse      Data Platform  1       1
 Search Revamp  Engineering    1       1
@@ -13,8 +15,7 @@ INFO  db                                            default
 INFO  input          testdata/golden/multiteam.csv  CLI flag
 INFO  milestones     false                          default
 INFO  stdin-format                                  default
-INFO  teams                                         default
+INFO  teams          ALL                            CLI flag
 INFO  updated-since  2025-01-01                     CLI flag
-WARN  no -teams filter given; blending data across all 2 teams (DATA, ENG)
 ==== error
 <nil>

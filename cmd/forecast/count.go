@@ -9,6 +9,7 @@ import (
 	"github.com/commondatageek/delivery-forecast/counts"
 	"github.com/commondatageek/delivery-forecast/internal/app"
 	"github.com/commondatageek/delivery-forecast/internal/params"
+	"github.com/commondatageek/delivery-forecast/internal/report"
 	"github.com/commondatageek/delivery-forecast/internal/util"
 )
 
@@ -39,6 +40,7 @@ func cmdCount(args []string) error {
 		return err
 	}
 
+	report.Scope(os.Stdout, res.Scope.Label())
 	if *c.Milestones {
 		return counts.RenderGrouped(os.Stdout, res.Projects, res.Total, res.ShowTeams)
 	}

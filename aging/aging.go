@@ -71,6 +71,9 @@ type Item struct {
 // cycle-time value at that percentile, the window the distribution was
 // drawn from, and how many completed issues went into it.
 type Meta struct {
+	// Scope describes which teams' issues the report covers, for display;
+	// empty when the caller made no team choice.
+	Scope string
 	// Percentile is the `-percentile` flag (1–100).
 	Percentile int
 	// Threshold is the cycle time in days at Percentile. Zero means the
@@ -372,7 +375,8 @@ const htmlTmpl = `<!DOCTYPE html>
 <body>
 <h1>In-Progress Issue Age Report</h1>
 <p class="meta">
-  <strong>{{.Count}}</strong> in-progress issues &nbsp;·&nbsp;
+  {{if .Meta.Scope}}Scope: <strong>{{.Meta.Scope}}</strong> &nbsp;·&nbsp;
+  {{end}}<strong>{{.Count}}</strong> in-progress issues &nbsp;·&nbsp;
   {{.Meta.Label}} cycle time: <strong>{{printf "%.1f" .Meta.Threshold}} days</strong> &nbsp;·&nbsp;
   Distribution: {{.Meta.CompletedCount}} completed issues from {{.SampleStart}} to {{.SampleEnd}}
 </p>

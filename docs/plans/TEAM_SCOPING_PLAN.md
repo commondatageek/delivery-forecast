@@ -1,6 +1,6 @@
 # Implementation plan: team scoping
 
-Status: **Phase A implemented** (2026-11-29, uncommitted); Phases B–D planned.
+Status: **Phase A implemented** (2026-11-29); Phases B–D planned.
 Written 2026-11-29.
 
 One file can hold several teams' (or work queues') issues — a Jira export of

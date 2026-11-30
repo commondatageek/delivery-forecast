@@ -85,8 +85,7 @@ INFO  out                                          default
 INFO  project                                      default
 INFO  start                                        default
 INFO  stdin-format                                 default
-INFO  teams                                        default
+INFO  teams         ALL                            CLI flag
 INFO  window        28                             default
-WARN  no -teams filter given; blending data across all 2 teams (DATA, ENG)
 ==== error
 <nil>

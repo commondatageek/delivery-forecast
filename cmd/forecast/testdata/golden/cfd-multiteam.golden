@@ -840,7 +840,6 @@ INFO  input         testdata/golden/multiteam.csv  CLI flag
 INFO  out                                          default
 INFO  start         2025-01-01                     CLI flag
 INFO  stdin-format                                 default
-INFO  teams                                        default
-WARN  no -teams filter given; blending data across all 2 teams (DATA, ENG)
+INFO  teams         ALL                            CLI flag
 ==== error
 <nil>

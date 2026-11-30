@@ -34,7 +34,7 @@ func NewAging(fs *flag.FlagSet) *Aging {
 	c.MinCycleTime = fs.String("min-cycle-time", "", "exclude completed issues with cycle time below this duration (e.g. 5m, 1h, 1d)")
 	c.Percentile = fs.Int("percentile", 85, "percentile of the cycle-time distribution to anchor the report to (1-100)")
 	c.ShowCompleted = fs.Bool("show-completed", false, "text/html: also list the completed issues that make up the percentile distribution sample")
-	c.Teams = AddTeams(fs, "comma-separated team keys to filter by (e.g. DATA,PLT); default: all teams")
+	c.Teams = AddTeams(fs, "comma-separated team keys to scope to (e.g. DATA,PLT), or \"all\" to combine every team; required when the data holds more than one team")
 	c.Config = AddConfig(fs)
 	return c
 }

@@ -16,6 +16,7 @@ type CFDRequest struct {
 // CFDResult is the outcome of RunCFD.
 type CFDResult struct {
 	Warnings []string
+	Scope    TeamScope
 	Rows     []cfd.DayRow
 	Health   cfd.FlowHealth // TotalIssues and SkippedIssues already set
 }
@@ -36,11 +37,11 @@ func RunCFD(req CFDRequest) (*CFDResult, error) {
 	}
 	opts := req.Options
 
-	if msg := BlendingTeamsWarning(opts.Teams, DistinctTeamKeys(req.Issues)); msg != "" {
-		res.Warnings = append(res.Warnings, msg)
+	filtered, scope, err := scopeTeams(req.Issues, opts.Teams)
+	res.Scope = scope
+	if err != nil {
+		return res, err
 	}
-
-	filtered := issues.Filter{Teams: opts.Teams}.Apply(req.Issues)
 	if len(filtered) == 0 {
 		res.Warnings = append(res.Warnings, "no issues found for the given team filter")
 	}
@@ -65,6 +66,7 @@ func RunCFD(req CFDRequest) (*CFDResult, error) {
 	health := cfd.ComputeHealth(rows, normalized, opts.Start, opts.End)
 	health.TotalIssues = len(filtered)
 	health.SkippedIssues = skipped
+	health.Scope = scope.Label()
 
 	res.Rows, res.Health = rows, health
 	return res, nil

@@ -1,6 +1,7 @@
 package app
 
 import (
+	"errors"
 	"reflect"
 	"testing"
 
@@ -12,10 +13,11 @@ func TestRunCount_ShowTeamsMatrix(t *testing.T) {
 		name      string
 		teams     []string
 		wantShow  bool
-		wantWarns int
+		wantScope string
 	}{
-		{"multi team, no filter", nil, true, 1},
-		{"multi team, filtered", []string{"ENG"}, false, 0},
+		{"multi team, one chosen", []string{"ENG"}, false, "team ENG (2 of 5 issues)"},
+		{"multi team, two chosen", []string{"ENG", "DATA"}, true, "teams DATA, ENG (5 of 5 issues)"},
+		{"multi team, all", []string{AllTeams}, true, "all 2 teams (5 issues)"},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -26,10 +28,24 @@ func TestRunCount_ShowTeamsMatrix(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if res.ShowTeams != c.wantShow || len(res.Warnings) != c.wantWarns {
-				t.Errorf("ShowTeams=%v warnings=%q, want %v and %d warnings", res.ShowTeams, res.Warnings, c.wantShow, c.wantWarns)
+			if res.ShowTeams != c.wantShow || len(res.Warnings) != 0 {
+				t.Errorf("ShowTeams=%v warnings=%q, want %v and no warnings", res.ShowTeams, res.Warnings, c.wantShow)
+			}
+			if got := res.Scope.Label(); got != c.wantScope {
+				t.Errorf("Scope = %q, want %q", got, c.wantScope)
 			}
 		})
+	}
+
+	// Several teams and no choice is an error, for count like every other
+	// analysis command.
+	_, err := RunCount(CountRequest{
+		Issues:  readCSV(t, multiTeamCSV),
+		Options: counts.Options{Since: localDay(2025, 1, 1)},
+	})
+	var fe *FieldError
+	if !errors.As(err, &fe) || !reflect.DeepEqual(fe.Fields, []string{"teams"}) {
+		t.Errorf("unscoped multi-team: err = %v, want FieldError on teams", err)
 	}
 
 	// A single-team set never shows the team column.

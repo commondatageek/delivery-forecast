@@ -96,7 +96,7 @@ form.cmd { background: var(--surface); border: 1px solid var(--border); border-r
 .field .chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .field.bool label { font-weight: 600; display: flex; gap: 8px; align-items: center; }
 .invalid { outline: 2px solid var(--danger); outline-offset: 0; }
-.field-error { color: var(--danger); font-size: 13px; margin-top: 2px; }
+.field-error { color: var(--danger); font-size: 13px; margin-top: 2px; white-space: pre-line; }
 details.advanced { margin-top: 14px; }
 details.advanced summary { cursor: pointer; color: var(--muted); }
 .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
@@ -104,7 +104,8 @@ details.advanced summary { cursor: pointer; color: var(--muted); }
 
 .warnings { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn); border-radius: 6px; padding: 8px 12px 8px 28px; margin: 0 0 12px; }
 .warnings li { margin: 2px 0; }
-.error-banner { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); border-radius: 6px; padding: 8px 12px; margin: 0 0 12px; }
+.scope { margin: 0 0 12px; font-weight: 600; }
+.error-banner { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); border-radius: 6px; padding: 8px 12px; margin: 0 0 12px; white-space: pre-line; }
 .note { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; margin: 0 0 12px; font-size: 13px; }
 progress { width: 100%; height: 14px; accent-color: var(--accent); }
 .progress-area { margin: 12px 0; }

@@ -11,6 +11,7 @@ import (
 	"github.com/commondatageek/delivery-forecast/history"
 	"github.com/commondatageek/delivery-forecast/internal/app"
 	"github.com/commondatageek/delivery-forecast/internal/params"
+	"github.com/commondatageek/delivery-forecast/internal/report"
 )
 
 func newAgingFlags(fs *flag.FlagSet, _ time.Time) any   { return params.NewAging(fs) }
@@ -43,8 +44,10 @@ func prepareAging(rc *runContext, b any) (*runner, error) {
 			return out, err
 		}
 		out.Result = newAgingDTO(raw, res, req.ShowCompleted)
+		out.TeamScope = res.Scope.Label()
 		out.Exports = map[string]export{
 			"text": textExport(func(w io.Writer) error {
+				report.Scope(w, res.Scope.Label())
 				return aging.RenderText(w, res.InProgress, res.Completed, req.ShowCompleted, res.Meta)
 			}),
 			"html": htmlExport(func(w io.Writer) error {
@@ -81,6 +84,7 @@ func prepareCFD(rc *runContext, b any) (*runner, error) {
 			return out, err
 		}
 		out.Result = reportDTO{Report: raw, Start: date(req.Start), End: date(req.End)}
+		out.TeamScope = res.Scope.Label()
 		out.Exports = map[string]export{
 			"html": htmlExport(func(w io.Writer) error {
 				return cfd.RenderHTML(w, res.Rows, res.Health, res.Health.TotalIssues, res.Health.SkippedIssues, req.Start, req.End)
@@ -117,8 +121,12 @@ func prepareHistory(rc *runContext, b any) (*runner, error) {
 			return out, err
 		}
 		out.Result = historyDTO{Report: raw, Start: date(hres.Start), StartInferred: hres.StartInferred}
+		out.TeamScope = hres.Scope.Label()
 		out.Exports = map[string]export{
-			"text": textExport(func(w io.Writer) error { return history.RenderText(w, res) }),
+			"text": textExport(func(w io.Writer) error {
+				report.Scope(w, hres.Scope.Label())
+				return history.RenderText(w, res)
+			}),
 			"csv":  csvExport(func(w io.Writer) error { return history.RenderCSV(w, res) }),
 			"json": rawJSONExport(jsonReport),
 		}
@@ -147,8 +155,10 @@ func prepareCount(rc *runContext, b any) (*runner, error) {
 			return out, err
 		}
 		out.Result = newCountDTO(res)
+		out.TeamScope = res.Scope.Label()
 		out.Exports = map[string]export{
 			"text": textExport(func(w io.Writer) error {
+				report.Scope(w, res.Scope.Label())
 				if milestones {
 					return counts.RenderGrouped(w, res.Projects, res.Total, res.ShowTeams)
 				}

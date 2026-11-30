@@ -9,6 +9,7 @@ import (
 	"github.com/commondatageek/delivery-forecast/aging"
 	"github.com/commondatageek/delivery-forecast/internal/app"
 	"github.com/commondatageek/delivery-forecast/internal/params"
+	"github.com/commondatageek/delivery-forecast/internal/report"
 	"github.com/commondatageek/delivery-forecast/internal/util"
 )
 
@@ -42,6 +43,7 @@ func cmdAging(args []string) error {
 
 	switch *c.Format {
 	case "text":
+		report.Scope(os.Stdout, res.Scope.Label())
 		return aging.RenderText(os.Stdout, inProgressItems, completedItems, *c.ShowCompleted, meta)
 	case "json":
 		return aging.RenderJSON(os.Stdout, inProgressItems, meta)

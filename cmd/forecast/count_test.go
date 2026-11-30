@@ -51,8 +51,8 @@ func TestCmdCount_FileAndDBAgree(t *testing.T) {
 	}
 	store.Close()
 
-	fromCSV := runCount(t, "-input", csvPath)
-	fromDB := runCount(t, "-input", dbPath)
+	fromCSV := runCount(t, "-input", csvPath, "-teams", "all")
+	fromDB := runCount(t, "-input", dbPath, "-teams", "all")
 
 	if fromCSV != fromDB {
 		t.Errorf("CSV and SQLite sources produced different output:\nCSV:\n%s\nDB:\n%s", fromCSV, fromDB)
@@ -66,7 +66,7 @@ func TestCmdCount_ExcludesCompletedAndOldProjects(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	out := runCount(t, "-input", csvPath)
+	out := runCount(t, "-input", csvPath, "-teams", "all")
 
 	if !strings.Contains(out, "Foo") {
 		t.Errorf("expected Foo (2 outstanding issues, recently updated) in output:\n%s", out)
@@ -90,7 +90,7 @@ func TestCmdCount_MilestonesFlag(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	out := runCount(t, "-input", csvPath, "-milestones")
+	out := runCount(t, "-input", csvPath, "-milestones", "-teams", "all")
 	if !strings.Contains(out, "M1") {
 		t.Errorf("expected the M1 milestone breakdown in grouped output:\n%s", out)
 	}

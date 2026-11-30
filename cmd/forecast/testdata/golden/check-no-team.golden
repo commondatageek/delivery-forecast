@@ -1,0 +1,19 @@
+==== stdout
+Read 5 issues from testdata/golden/partial-teams.csv
+  history   ok
+  cfd       ok
+  aging     ok
+  count     ok
+  sim       ok
+Teams: 2; sim, aging, cfd, history and count need -teams <name>, or -teams all to combine them
+  ENG     2 issues, 1 completed
+  (none)  3 issues, 1 completed
+==== stderr
+INFO  effective flag values for this run:
+INFO  FLAG          VALUE                              SOURCE
+INFO  config                                           default
+INFO  exclusions                                       default
+INFO  input         testdata/golden/partial-teams.csv  CLI flag
+INFO  stdin-format                                     default
+==== error
+<nil>

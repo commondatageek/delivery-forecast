@@ -29,7 +29,7 @@ func NewCFD(fs *flag.FlagSet) *CFD {
 	c.End = fs.String("end", "today", `end date, inclusive (YYYY-MM-DD; or: now, yesterday, today, tomorrow, "-3 months")`)
 	c.Format = fs.String("format", "html", "output format: html, json")
 	c.Out = fs.String("out", "", "write output to this file instead of stdout")
-	c.Teams = AddTeams(fs, "comma-separated team keys to filter by (e.g. ENG,DATA); default: all teams")
+	c.Teams = AddTeams(fs, "comma-separated team keys to scope to (e.g. ENG,DATA), or \"all\" to combine every team; required when the data holds more than one team")
 	c.Config = AddConfig(fs)
 	return c
 }

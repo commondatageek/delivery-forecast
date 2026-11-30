@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"fmt"
 	"io"
+	"sort"
 	"strings"
 	"time"
 
@@ -44,7 +45,9 @@ const maxExamples = 5
 // any problem it returns nil issues and a *DataError; the Report is still
 // filled as far as the scan got.
 //
-// Per row: excluded rows are dropped first and checked no further. Status is
+// Per row: excluded rows are dropped first and checked no further — by an
+// exclude rule, or by a team rule that says to drop rows matching none of its
+// entries. Status is
 // the first of: overrides[status_name], resolution_overrides[resolution]
 // (a non-empty resolution only), values[status.column]. A conditional
 // timestamp is kept only when the row's status is in its rule's when list.
@@ -75,7 +78,20 @@ type applier struct {
 	idOrder   []string
 	badTimes  []*badTime
 	unmatched *valueRows
+
+	// team rule: rows matching no entry (when the rule has no unmatched
+	// policy), and their values in the rule's column
+	noTeamRows   int
+	noTeamValues *valueRows
 }
+
+// maxTeamValues caps the unmatched values a team problem lists. It is higher
+// than maxExamples because that list is how a user finds out what to put
+// under team.values.
+const maxTeamValues = 20
+
+// emptyTeamValue stands for a row with nothing in the team rule's column.
+const emptyTeamValue = "(empty)"
 
 // badTime collects unparseable values for one (target, header) pair.
 type badTime struct {
@@ -147,6 +163,10 @@ func (a *applier) checkHeaders() []string {
 	}
 	if s := a.m.Status; s != nil && s.Column != "" {
 		need("status.column", s.Column, false, false)
+	}
+	if t := a.m.Team; t != nil {
+		// A repeated header is fine here: the rule reads every one.
+		need("team.column", t.Column, false, true)
 	}
 	for _, t := range a.m.Timestamps {
 		for _, h := range t.Headers {
@@ -224,6 +244,9 @@ func (a *applier) noteBadTime(target, from string, row int, v string) {
 	a.badTimes = append(a.badTimes, &badTime{target: target, from: from, n: 1, exampleRow: row, example: v})
 }
 
+// unmatchedVia is the Via label of rows a team rule's unmatched team took.
+const unmatchedVia = "(unmatched)"
+
 // statusHit records how one row's status was decided, for Report.Status.
 type statusHit struct {
 	rule  int    // 1 override, 2 resolution override, 3 category value
@@ -262,6 +285,31 @@ func (a *applier) matchStatus(it *issues.Issue, row []string) (st issues.Status,
 	return issues.StatusUnknown, statusHit{}, it.StatusName, false
 }
 
+// teamCells returns the non-empty values of the team rule's column in row,
+// one per occurrence of a repeated header.
+func (a *applier) teamCells(row []string) []string {
+	var cells []string
+	for _, i := range a.pos[norm(a.m.Team.Column)] {
+		if v := strings.TrimSpace(row[i]); v != "" {
+			cells = append(cells, v)
+		}
+	}
+	return cells
+}
+
+// matchTeam returns the team of the first entry of the rule's values, in
+// YAML order, that equals one of cells, and the cell it matched.
+func (a *applier) matchTeam(cells []string) (team, value string, ok bool) {
+	for _, m := range a.m.Team.Values {
+		for _, c := range cells {
+			if norm(m.Raw) == norm(c) {
+				return m.Team, c, true
+			}
+		}
+	}
+	return "", "", false
+}
+
 func lookup(matches []StatusMatch, v string) (issues.Status, bool) {
 	for _, m := range matches {
 		if norm(m.Raw) == norm(v) {
@@ -275,6 +323,12 @@ func lookup(matches []StatusMatch, v string) (issues.Status, bool) {
 func (a *applier) scan(rows [][]string, rep Report) ([]issues.Issue, Report) {
 	a.idRows = make(map[string][]int)
 	a.unmatched = newValueRows()
+	a.noTeamValues = newValueRows()
+
+	// per team, in first-assigned order: how many rows, and from which values
+	var teamOrder []string
+	teamVia := map[string]*valueRows{}
+	noTeamExcluded := 0
 
 	excluded := make([]*valueRows, len(a.m.Exclude))
 	for i := range excluded {
@@ -306,7 +360,37 @@ rowLoop:
 			}
 		}
 
-		it := issues.Issue{Source: a.m.Source}
+		team, teamValue := "", ""
+		if tr := a.m.Team; tr != nil {
+			cells := a.teamCells(row)
+			var ok bool
+			team, teamValue, ok = a.matchTeam(cells)
+			switch {
+			case ok:
+			case tr.ExcludeUnmatched:
+				noTeamExcluded++
+				continue rowLoop
+			case tr.Unmatched != "":
+				team, teamValue = tr.Unmatched, unmatchedVia
+			default:
+				a.noTeamRows++
+				if len(cells) == 0 {
+					cells = []string{emptyTeamValue}
+				}
+				for _, c := range cells {
+					a.noTeamValues.add(c, rowNum)
+				}
+			}
+			if team != "" {
+				if teamVia[team] == nil {
+					teamOrder = append(teamOrder, team)
+					teamVia[team] = newValueRows()
+				}
+				teamVia[team].add(teamValue, rowNum)
+			}
+		}
+
+		it := issues.Issue{Source: a.m.Source, TeamKey: team, TeamName: team}
 		for _, c := range a.m.Columns {
 			v, from := a.columnValue(c, row)
 			if !isTimestamp(c.Target) {
@@ -386,7 +470,35 @@ rowLoop:
 			rep.Excluded = append(rep.Excluded, ValueCount{Label: e.Header + " = " + excluded[j].first[k], N: excluded[j].n[k]})
 		}
 	}
+	if noTeamExcluded > 0 {
+		rep.Excluded = append(rep.Excluded, ValueCount{Label: "no team match", N: noTeamExcluded})
+	}
 	rep.Imported = len(out)
+
+	if tr := a.m.Team; tr != nil {
+		// Report teams in the order the mapping names them, then the
+		// unmatched team; teams no row was assigned to still show, with 0.
+		rep.Teams = []TeamCount{}
+		listed := map[string]bool{}
+		add := func(team string) {
+			if team == "" || listed[team] {
+				return
+			}
+			listed[team] = true
+			tc := TeamCount{Team: team, Via: []ValueCount{}}
+			if v := teamVia[team]; v != nil {
+				tc.N = v.total()
+				for _, k := range v.order {
+					tc.Via = append(tc.Via, ValueCount{Label: v.first[k], N: v.n[k]})
+				}
+			}
+			rep.Teams = append(rep.Teams, tc)
+		}
+		for _, m := range tr.Values {
+			add(m.Team)
+		}
+		add(tr.Unmatched)
+	}
 
 	suffix := map[int]string{1: " (override)", 2: " (resolution)", 3: ""}
 	for _, st := range []issues.Status{issues.StatusBacklog, issues.StatusStarted, issues.StatusCompleted, issues.StatusCanceled, issues.StatusUnknown} {
@@ -492,7 +604,7 @@ func statusLabel(st issues.Status) string {
 }
 
 // rowProblems turns what scan collected into messages, in a fixed order:
-// identifiers, timestamps, status.
+// identifiers, timestamps, team, status.
 func (a *applier) rowProblems() []string {
 	var problems []string
 	if n := len(a.emptyID); n > 0 {
@@ -515,6 +627,30 @@ func (a *applier) rowProblems() []string {
 	for _, b := range a.badTimes {
 		problems = append(problems, fmt.Sprintf("%s (%s): %d %s no time_format, e.g. row %d %q",
 			b.target, b.from, b.n, plural(b.n, "value matches", "values match"), b.exampleRow, b.example))
+	}
+	if n := a.noTeamRows; n > 0 {
+		v := a.noTeamValues
+		keys := append([]string{}, v.order...)
+		sort.SliceStable(keys, func(i, j int) bool { return v.n[keys[i]] > v.n[keys[j]] })
+		more := 0
+		if len(keys) > maxTeamValues {
+			more = len(keys) - maxTeamValues
+			keys = keys[:maxTeamValues]
+		}
+		parts := make([]string, len(keys))
+		for i, k := range keys {
+			label := fmt.Sprintf("%q", v.first[k])
+			if v.first[k] == emptyTeamValue {
+				label = emptyTeamValue
+			}
+			parts[i] = fmt.Sprintf("%s (%d)", label, v.n[k])
+		}
+		list := strings.Join(parts, ", ")
+		if more > 0 {
+			list += fmt.Sprintf(" and %d more", more)
+		}
+		problems = append(problems, fmt.Sprintf("team: %d %s no entry in team.values; values in column %q on those rows: %s; add them to team.values, or set team.unmatched to a team name or to exclude",
+			n, plural(n, "row matches", "rows match"), a.m.Team.Column, list))
 	}
 	if n := a.unmatched.total(); n > 0 {
 		var parts []string

@@ -19,7 +19,7 @@ func TestSummarize(t *testing.T) {
 	if s.Issues != 4 {
 		t.Errorf("Issues = %d", s.Issues)
 	}
-	if want := []string{"DATA", "ENG"}; !reflect.DeepEqual(s.Teams, want) {
+	if want := []TeamCount{{Team: "DATA", Issues: 2}, {Team: "ENG", Issues: 2}}; !reflect.DeepEqual(s.Teams, want) {
 		t.Errorf("Teams = %v, want %v", s.Teams, want)
 	}
 	wantProjects := []ProjectSummary{{Name: "Alpha"}, {Name: "Zeta", Milestones: []string{"M1", "M2"}}}

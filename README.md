@@ -202,6 +202,29 @@ Also note `Assignee` is whoever holds the issue at export time; if issues are
 handed between people, map a role field such as `Custom field (Dev)` instead,
 or forecast with `-whole-team`.
 
+**Several teams in one export.** If one Jira project holds several teams' (or
+work queues') issues, say which is which once, in the mapping file, with a
+`team` rule in place of the template's `team_key`/`team_name` lines:
+
+```yaml
+team:
+  column: Labels            # or Components, Assignee, any column
+  values:                   # <value in the export>: <team name>
+    Billing: Payments
+    Checkout: Payments
+    Infra: Platform
+  unmatched: Other          # or `exclude`
+```
+
+Leave `unmatched` out on the first run: the import then stops and lists every
+value it found that isn't under `values`, with counts, which is the quickest
+way to see what the column holds. After importing, every command asks which
+team you mean, so several teams are never combined by accident:
+
+```bash
+forecast sim items -input team.db -teams Payments -whole-team -days 30
+```
+
 ### From Linear
 
 `forecast linear` syncs issues from Linear into a local SQLite database, which
@@ -238,13 +261,18 @@ subcommands unless noted.
 |---|---|
 | `-input` | **Required.** A SQLite database (`.db`/`.sqlite`/`.sqlite3`), CSV, or JSON file. `-` reads stdin. |
 | `-stdin-format` | `csv` or `json`. Required when `-input -`. |
-| `-teams` | Comma-separated team keys to include (e.g. `ENG,DATA`); default is all teams. Available on `aging`, `cfd`, `count`, `history`; `sim` has no team filter. |
+| `-teams` | Comma-separated team keys to scope to (e.g. `ENG,DATA`), or `all` to combine every team. **Required when the data holds more than one team.** Available on `aging`, `cfd`, `count`, `history` and every `sim` subcommand. |
 | `-config` | Path to a YAML file of flag values; see [Config files](#config-files). |
 | `-db` | Deprecated alias for `-input` (SQLite only, logs a warning) on `aging`, `cfd`, `count`, and `sim`. |
 
-If you don't pass `-teams` and your data spans several teams, `aging`, `cfd`,
-`count`, and `history` log a warning that they're blending all of them. Every
-other flag is listed under its command below.
+If your data spans several teams, `sim`, `aging`, `cfd`, `count`, and `history`
+stop and list them until you choose with `-teams` (`-teams all` combines them on
+purpose). Issues with no team are listed and selected as `(none)`, and a name
+that matches no team is an error (`forecast check` lists the names). Reports then start with a `Scope:` line
+naming the teams and how many issues they cover. For `sim`, the sample pool
+(and `sim backtest`'s issue set) is built from the chosen teams only. With one team, `-teams` is
+optional and nothing changes. Every other flag is listed under its command
+below.
 
 **Dates.** Every date flag takes `YYYY-MM-DD`, the keywords `yesterday`,
 `today`, `tomorrow`, or a relative offset such as `-3 months`, `+2 weeks`, or
@@ -259,6 +287,14 @@ A `-sample-end` is exclusive: `2025-03-15` stops at the start of that day.
 
 Reads a source and reports, per command, whether the issues support it. Run it
 first against any new export; see the sample output in [Quick start](#quick-start).
+When the source holds more than one team, it also lists them with their issue
+and completed counts, which are the names `-teams` takes:
+
+```
+Teams: 2; sim, aging, cfd, history and count need -teams <name>, or -teams all to combine them
+  DATA  7 issues, 4 completed
+  ENG   5 issues, 3 completed
+```
 
 ```bash
 forecast check -input issues.csv

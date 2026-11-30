@@ -1,0 +1,37 @@
+==== stdout
+Scope: team ENG (5 of 12 issues)
+
+History: 5 issue(s), 0 skipped (no created_at)  ·  rolling window: 28 days
+
+DATE        TOTAL  COMPLETED  CANCELED  BACKLOG  IN_PROGRESS  REMAINING  CREATED_D  STARTED_D  COMPLETED_D  CANCELED_D  THROUGHPUT_7D  THROUGHPUT_WIN  SCOPE_GROWTH  NET_FLOW  LEAD_P50  LEAD_P85  CYCLE_P50  CYCLE_P85  WIP_AVG  WIP_P85  WIP_MAX  LITTLES_CT  DAYS_REMAINING
+2025-03-01  5      3          0         1        1            2          5          4          3            0           -              -               0.0           0.0       -         -         -          -          26.0     26.0     26.0     -           -
+2025-03-02  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          27.0     27.0     27.0     -           -
+2025-03-03  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          28.0     28.0     28.0     -           -
+2025-03-04  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          29.0     29.0     29.0     -           -
+2025-03-05  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          30.0     30.0     30.0     -           -
+2025-03-06  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          31.0     31.0     31.0     -           -
+2025-03-07  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          32.0     32.0     32.0     -           -
+2025-03-08  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          33.0     33.0     33.0     -           -
+2025-03-09  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          34.0     34.0     34.0     -           -
+2025-03-10  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          35.0     35.0     35.0     -           -
+2025-03-11  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          36.0     36.0     36.0     -           -
+2025-03-12  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          37.0     37.0     37.0     -           -
+2025-03-13  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          38.0     38.0     38.0     -           -
+2025-03-14  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          39.0     39.0     39.0     -           -
+2025-03-15  5      3          0         1        1            2          0          0          0            0           -              -               0.0           0.0       -         -         -          -          40.0     40.0     40.0     -           -
+==== stderr
+INFO  effective flag values for this run:
+INFO  FLAG          VALUE                          SOURCE
+INFO  config                                       default
+INFO  end           2025-03-15                     CLI flag
+INFO  format        text                           CLI flag
+INFO  input         testdata/golden/multiteam.csv  CLI flag
+INFO  milestone                                    default
+INFO  out                                          default
+INFO  project                                      default
+INFO  start         2025-03-01                     CLI flag
+INFO  stdin-format                                 default
+INFO  teams         ENG                            CLI flag
+INFO  window        28                             default
+==== error
+<nil>

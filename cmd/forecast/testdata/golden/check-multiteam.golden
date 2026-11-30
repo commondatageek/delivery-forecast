@@ -1,0 +1,19 @@
+==== stdout
+Read 12 issues from testdata/golden/multiteam.csv
+  history   ok
+  cfd       ok
+  aging     ok
+  count     ok
+  sim       1 completed issue has no assignee and will be excluded
+Teams: 2; sim, aging, cfd, history and count need -teams <name>, or -teams all to combine them
+  DATA  7 issues, 4 completed
+  ENG   5 issues, 3 completed
+==== stderr
+INFO  effective flag values for this run:
+INFO  FLAG          VALUE                          SOURCE
+INFO  config                                       default
+INFO  exclusions                                   default
+INFO  input         testdata/golden/multiteam.csv  CLI flag
+INFO  stdin-format                                 default
+==== error
+<nil>

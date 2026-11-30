@@ -339,7 +339,7 @@ func TestSummary(t *testing.T) {
 	}
 	var res struct {
 		Issues    int      `json:"issues"`
-		Teams     []string `json:"teams"`
+		Teams     []teamDTO `json:"teams"`
 		Readiness []struct {
 			Command string `json:"command"`
 		} `json:"readiness"`
@@ -350,8 +350,8 @@ func TestSummary(t *testing.T) {
 	if res.Issues != rows || res.Issues != 30 {
 		t.Errorf("issues = %d, rows = %d", res.Issues, rows)
 	}
-	if want := []string{"ENG"}; !reflect.DeepEqual(res.Teams, want) {
-		t.Errorf("teams = %v, want %v", res.Teams, want)
+	if len(res.Teams) != 1 || res.Teams[0].Name != "ENG" || res.Teams[0].Issues != 30 || res.Teams[0].Completed == 0 {
+		t.Errorf("teams = %+v, want ENG with all 30 issues and some completed", res.Teams)
 	}
 	if len(res.Readiness) != 5 {
 		t.Errorf("readiness = %v", res.Readiness)

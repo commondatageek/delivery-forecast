@@ -30,7 +30,7 @@ func NewHistory(fs *flag.FlagSet) *History {
 	c.Input = AddInput(fs, false)
 	c.Project = fs.String("project", "", "exact project name to scope to; default: all projects")
 	c.Milestone = fs.String("milestone", "", "exact milestone name within -project; default: all milestones")
-	c.Teams = AddTeams(fs, "comma-separated team keys to filter by (e.g. ENG,DATA); default: all teams")
+	c.Teams = AddTeams(fs, "comma-separated team keys to scope to (e.g. ENG,DATA), or \"all\" to combine every team; required when the data holds more than one team")
 	c.Start = fs.String("start", "", `first day emitted, inclusive (YYYY-MM-DD; or: yesterday, today, tomorrow, "-3 months"); default: earliest created_at in scope`)
 	c.End = fs.String("end", "today", `last day emitted, inclusive (YYYY-MM-DD; or: now, yesterday, today, tomorrow, "-3 months")`)
 	c.Window = fs.Int("window", 28, "trailing window in days for rolling metrics")

@@ -158,3 +158,36 @@ func TestSimBacktest_ValidateOrder(t *testing.T) {
 		t.Fatalf("err = %v, want the mode error third", err)
 	}
 }
+
+// The backtested issue set comes from the chosen team, like the pool: a
+// project that lives in another team is not found.
+func TestSimBacktest_ScopesIssueSetByTeam(t *testing.T) {
+	req := backtestRequest()
+	for i := range req.Issues {
+		req.Issues[i].TeamKey = "ENG"
+	}
+	req.Issues = append(req.Issues,
+		issues.Issue{Identifier: "D-1", TeamKey: "DATA", Assignee: "dana", ProjectName: "Foo", Status: issues.StatusStarted, CreatedAt: localDay(2025, 1, 3), StartedAt: localDay(2025, 1, 4)},
+		issues.Issue{Identifier: "D-2", TeamKey: "DATA", Assignee: "dana", ProjectName: "Bar", Status: issues.StatusCompleted, CreatedAt: localDay(2025, 1, 3), StartedAt: localDay(2025, 1, 4), CompletedAt: localDay(2025, 1, 6)},
+	)
+
+	_, err := SimBacktest(req)
+	var fe *FieldError
+	if !errors.As(err, &fe) || !reflect.DeepEqual(fe.Fields, []string{"teams"}) {
+		t.Fatalf("no -teams: err = %v, want FieldError on teams", err)
+	}
+
+	req.Teams = []string{"ENG"}
+	res, err := SimBacktest(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.IssueCount != 3 {
+		t.Errorf("IssueCount = %d, want 3 (DATA's Foo issue is out of scope)", res.IssueCount)
+	}
+
+	req.Project = "Bar"
+	if _, err := SimBacktest(req); !errors.As(err, &fe) || fe.Msg != `no issues found for project "Bar" — check spelling` {
+		t.Errorf("project in another team: err = %v", err)
+	}
+}

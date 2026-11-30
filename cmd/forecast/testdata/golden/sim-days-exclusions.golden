@@ -24,6 +24,7 @@ INFO  sample-start       2025-01-01                        CLI flag
 INFO  simulations        2000                              CLI flag
 INFO  stdin-format                                         default
 INFO  target-start-date  2025-03-16                        CLI flag
+INFO  teams                                                default
 INFO  typical-engineers                                    default
 INFO  whole-team         false                             default
 WARN  exclusions: engineer "zed" matches no assignee in the sample data and no -engineers name

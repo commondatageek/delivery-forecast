@@ -5,6 +5,7 @@ import (
 	"io"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/commondatageek/delivery-forecast/internal/app"
 	"github.com/commondatageek/delivery-forecast/internal/importmap"
@@ -14,7 +15,7 @@ import (
 const importWrap = 76
 
 // Import writes the `forecast import` report: what was read, excluded and
-// imported, how statuses were decided, where timestamps came from, how full
+// imported, how statuses and teams were decided, where timestamps came from, how full
 // the other fields are, the same readiness block `check` prints, and what
 // was written. from and out are the paths as typed.
 func Import(w io.Writer, from, out string, dryRun bool, deleted int, r importmap.Report, readiness []app.CheckResult) {
@@ -38,6 +39,21 @@ func Import(w io.Writer, from, out string, dryRun bool, deleted int, r importmap
 	sw := countWidth(sn...)
 	for _, s := range r.Status {
 		writeCounted(w, s.Status, sw, s.N, s.Via)
+	}
+
+	if len(r.Teams) > 0 {
+		fmt.Fprintln(w)
+		fmt.Fprintln(w, "team")
+		var tn []int
+		lw := countedLabelWidth
+		for _, t := range r.Teams {
+			tn = append(tn, t.N)
+			lw = max(lw, utf8.RuneCountInString(t.Team)+1)
+		}
+		tw := countWidth(tn...)
+		for _, t := range r.Teams {
+			writeCountedWide(w, t.Team, lw, tw, t.N, t.Via)
+		}
 	}
 
 	if len(r.Timestamps) > 0 {
@@ -91,9 +107,18 @@ func Import(w io.Writer, from, out string, dryRun bool, deleted int, r importmap
 	}
 }
 
+// countedLabelWidth is the label column of a writeCounted row.
+const countedLabelWidth = 12
+
 // writeCounted writes one "  <label>  <n>  <a> 1, <b> 2" row.
 func writeCounted(w io.Writer, label string, width, n int, parts []importmap.ValueCount) {
-	line := fmt.Sprintf("  %-12s%*d", label, width, n)
+	writeCountedWide(w, label, countedLabelWidth, width, n, parts)
+}
+
+// writeCountedWide is writeCounted with a label column of labelWidth, for
+// labels (team names) that can outgrow the usual one.
+func writeCountedWide(w io.Writer, label string, labelWidth, width, n int, parts []importmap.ValueCount) {
+	line := fmt.Sprintf("  %-*s%*d", labelWidth, label, width, n)
 	if len(parts) > 0 {
 		s := make([]string, len(parts))
 		for i, p := range parts {

@@ -17,6 +17,7 @@ import (
 func BacktestText(w io.Writer, res *app.BacktestResult, sampleStart, sampleEnd, today time.Time) {
 	rows := res.Rows
 	startDate := res.ReplayStart
+	Scope(w, res.Run.TeamScope.Label())
 	fmt.Fprintf(w, "Backtest: %s (%d issues, %s)\n", res.Scope, res.IssueCount, res.Run.ModeLabel)
 	fmt.Fprintf(w, "Start date: %s  Sample window: %s – %s\n\n",
 		startDate.Format("2006-01-02"), sampleStart.Format("2006-01-02"), sampleEnd.Format("2006-01-02"))

@@ -78,6 +78,9 @@ type FlowHealth struct {
 	WindowDays          int
 	TotalIssues         int
 	SkippedIssues       int
+	// Scope describes which teams' issues the diagram covers, for display;
+	// empty when the caller made no team choice.
+	Scope string
 }
 
 // Normalize converts an Issue into a NormalizedIssue with monotonically
@@ -344,6 +347,7 @@ func RenderJSON(w io.Writer, rows []DayRow, h FlowHealth) error {
 }
 
 type htmlData struct {
+	Scope                  string
 	WindowStart            string
 	WindowEnd              string
 	TotalIssues            int
@@ -393,6 +397,7 @@ func RenderHTML(w io.Writer, rows []DayRow, h FlowHealth, totalIssues, skippedIs
 	vCanceled := stabilityVerdict(h.StabilityCanceled)
 
 	data := htmlData{
+		Scope:                  h.Scope,
 		WindowStart:            windowStart.Format("2006-01-02"),
 		WindowEnd:              windowEnd.Format("2006-01-02"),
 		TotalIssues:            totalIssues,

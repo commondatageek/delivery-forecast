@@ -12,6 +12,7 @@ import (
 // addSimFlags registers, resolved to typed values.
 type SimBase struct {
 	Issues           []issues.Issue
+	Teams            []string            // -teams; see scopeTeams
 	Exclusions       simulate.Exclusions // already loaded; empty = none
 	TypicalEngineers []string            // empty = every assignee
 	Engineers        int                 // > 0 iff -engineers given
@@ -30,6 +31,7 @@ type SimBase struct {
 type SimRun struct {
 	Mode            simulate.Mode
 	ModeLabel       string
+	TeamScope       TeamScope
 	Seed            int64
 	SampleStart     time.Time
 	SampleEnd       time.Time
@@ -40,6 +42,8 @@ type SimRun struct {
 	Exclusions      simulate.Exclusions
 	SampleCalendar  *simulate.Calendar // anchored at SampleStart
 	HorizonCalendar *simulate.Calendar // anchored at the target start; nil for backtest
+
+	scoped []issues.Issue // SimBase.Issues after team scoping, for sim backtest's issue set
 }
 
 // mode resolves which sampling strategy the request asked for, blaming the
@@ -112,14 +116,19 @@ func unmatchedExclusionNames(exc simulate.Exclusions, assignees map[string]bool,
 	return out
 }
 
-// preparePool selects the completed issues, builds the sample pool, and
-// validates it for mode. requireProgress is forwarded to
+// preparePool scopes the issues by team, selects the completed ones, builds
+// the sample pool, and validates it for mode. requireProgress is forwarded to
 // simulate.ValidatePool. Warnings are returned in the order the CLI used to
 // log them.
 func preparePool(b SimBase, mode simulate.Mode, requireProgress bool) (SimRun, []string, error) {
 	var warnings []string
 
-	completed := completedForPool(b.Issues, b.SampleStart, b.SampleEnd, b.TypicalEngineers)
+	scoped, teamScope, err := scopeTeams(b.Issues, b.Teams)
+	if err != nil {
+		return SimRun{TeamScope: teamScope}, warnings, err
+	}
+
+	completed := completedForPool(scoped, b.SampleStart, b.SampleEnd, b.TypicalEngineers)
 
 	engineerSeen := make(map[string]bool, len(completed))
 	for _, it := range completed {
@@ -152,6 +161,8 @@ func preparePool(b SimBase, mode simulate.Mode, requireProgress bool) (SimRun, [
 	run := SimRun{
 		Mode:           mode,
 		ModeLabel:      simulate.ModeLabel(mode, b.Engineers, b.EngineerNames),
+		TeamScope:      teamScope,
+		scoped:         scoped,
 		Seed:           b.Seed,
 		SampleStart:    b.SampleStart,
 		SampleEnd:      b.SampleEnd,

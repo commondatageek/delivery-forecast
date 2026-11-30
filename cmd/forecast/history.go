@@ -9,6 +9,7 @@ import (
 	"github.com/commondatageek/delivery-forecast/history"
 	"github.com/commondatageek/delivery-forecast/internal/app"
 	"github.com/commondatageek/delivery-forecast/internal/params"
+	"github.com/commondatageek/delivery-forecast/internal/report"
 	"github.com/commondatageek/delivery-forecast/internal/util"
 )
 
@@ -54,6 +55,7 @@ func cmdHistory(args []string) error {
 	case "json":
 		return history.RenderJSON(out, res)
 	case "text":
+		report.Scope(out, hres.Scope.Label())
 		return history.RenderText(out, res)
 	default:
 		return history.RenderCSV(out, res)

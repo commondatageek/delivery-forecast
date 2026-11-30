@@ -1,4 +1,6 @@
 ==== stdout
+Scope: team ENG (5 of 12 issues)
+
 Cycle time distribution: 3 completed issues (2025-01-01 to 2025-03-15)  ·  P85: 8.0 days
 
 IDENTIFIER  TITLE  DAYS  PERCENTILE  MULTIPLIER  STATE    START DATE  ASSIGNEE

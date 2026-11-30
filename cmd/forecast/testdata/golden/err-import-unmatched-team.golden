@@ -1,0 +1,12 @@
+==== stdout
+==== stderr
+INFO  effective flag values for this run:
+INFO  FLAG     VALUE                                             SOURCE
+INFO  config                                                     default
+INFO  dry-run  true                                              CLI flag
+INFO  example                                                    default
+INFO  from     ../../testdata/jira-export-sample.csv             CLI flag
+INFO  map      testdata/golden/team-unmatched-jira-mapping.yaml  CLI flag
+INFO  out                                                        default
+==== error
+-from ../../testdata/jira-export-sample.csv: team: 7 rows match no entry in team.values; values in column "Sprint" on those rows: (empty) (5), "Apollo" (2); add them to team.values, or set team.unmatched to a team name or to exclude

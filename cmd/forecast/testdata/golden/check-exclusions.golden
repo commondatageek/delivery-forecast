@@ -5,6 +5,9 @@ Read 12 issues from testdata/golden/multiteam.csv
   aging     ok
   count     ok
   sim       1 completed issue has no assignee and will be excluded
+Teams: 2; sim, aging, cfd, history and count need -teams <name>, or -teams all to combine them
+  DATA  7 issues, 4 completed
+  ENG   5 issues, 3 completed
 Exclusions: testdata/golden/exclusions.json
   entries   2 global, 2 engineers (alice: 2, zed: 1)
   span      2025-02-03 .. 2025-03-28 (6 dates past, 7 future, as of 2025-03-15)

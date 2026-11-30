@@ -9,6 +9,7 @@ import (
 func historyRequest(t *testing.T) HistoryRequest {
 	return HistoryRequest{
 		Issues:     readCSV(t, multiTeamCSV),
+		Teams:      []string{AllTeams},
 		End:        localDay(2025, 1, 20),
 		WindowDays: 28,
 	}
@@ -50,7 +51,7 @@ func TestRunHistory_EmptyScopeFieldErrors(t *testing.T) {
 		{"project", func(r *HistoryRequest) { r.Project = "Nope" },
 			`no issues found for project "Nope" — check spelling`, []string{"project"}},
 		{"teams", func(r *HistoryRequest) { r.Teams = []string{"NOPE"} },
-			"no issues found for the given filters — check spelling", []string{"teams"}},
+			`-teams: no team "NOPE" in this data; teams are: DATA, ENG`, []string{"teams"}},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -65,25 +66,30 @@ func TestRunHistory_EmptyScopeFieldErrors(t *testing.T) {
 	}
 }
 
-func TestRunHistory_BlendingWarningUsesFilteredSet(t *testing.T) {
-	// Unscoped: both teams present.
-	res, err := RunHistory(historyRequest(t))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if want := []string{"no -teams filter given; blending data across all 2 teams (DATA, ENG)"}; !reflect.DeepEqual(res.Warnings, want) {
-		t.Errorf("Warnings = %q, want %q", res.Warnings, want)
+func TestRunHistory_TeamsRequiredOnTheLoadedSet(t *testing.T) {
+	const wantMsg = "this data holds 2 teams: DATA (3), ENG (2)\n" +
+		"choose with -teams (e.g. -teams DATA), or -teams all to combine them"
+
+	// Project P only has ENG issues, but the rule looks at the loaded set,
+	// not at what the project filter leaves.
+	for _, project := range []string{"", "P"} {
+		req := historyRequest(t)
+		req.Teams, req.Project = nil, project
+		_, err := RunHistory(req)
+		var fe *FieldError
+		if !errors.As(err, &fe) || fe.Msg != wantMsg || !reflect.DeepEqual(fe.Fields, []string{"teams"}) {
+			t.Errorf("project %q: err = %v, want FieldError on teams", project, err)
+		}
 	}
 
-	// Project P only has ENG issues, so no blending even though Teams is empty.
 	req := historyRequest(t)
-	req.Project = "P"
-	res, err = RunHistory(req)
+	req.Teams, req.Project = []string{"eng"}, "P"
+	res, err := RunHistory(req)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(res.Warnings) != 0 {
-		t.Errorf("filtered set has one team; Warnings = %q, want none", res.Warnings)
+	if got := res.Scope.Label(); got != "team ENG (2 of 5 issues)" || len(res.Warnings) != 0 {
+		t.Errorf("Scope = %q, Warnings = %q", got, res.Warnings)
 	}
 }
 

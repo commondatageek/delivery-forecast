@@ -1,0 +1,19 @@
+==== stdout
+Scope: team (none) (3 of 5 issues)
+
+PROJECT       ISSUES  MILESTONES
+Inbox         1       0
+(No Project)  1       0
+TOTAL         2       
+==== stderr
+INFO  effective flag values for this run:
+INFO  FLAG           VALUE                              SOURCE
+INFO  config                                            default
+INFO  db                                                default
+INFO  input          testdata/golden/partial-teams.csv  CLI flag
+INFO  milestones     false                              default
+INFO  stdin-format                                      default
+INFO  teams          (NONE)                             CLI flag
+INFO  updated-since  2025-01-01                         CLI flag
+==== error
+<nil>

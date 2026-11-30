@@ -1,0 +1,17 @@
+==== stdout
+==== stderr
+INFO  effective flag values for this run:
+INFO  FLAG            VALUE                          SOURCE
+INFO  config                                         default
+INFO  db                                             default
+INFO  format          text                           default
+INFO  input           testdata/golden/multiteam.csv  CLI flag
+INFO  min-cycle-time                                 default
+INFO  percentile      85                             default
+INFO  sample-end      2025-03-15                     CLI flag
+INFO  sample-start    2025-01-01                     CLI flag
+INFO  show-completed  false                          default
+INFO  stdin-format                                   default
+INFO  teams           ENG,OPS                        CLI flag
+==== error
+-teams: no team "OPS" in this data; teams are: DATA, ENG

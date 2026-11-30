@@ -8,6 +8,7 @@ import (
 
 	"github.com/commondatageek/delivery-forecast/internal/app"
 	"github.com/commondatageek/delivery-forecast/internal/flagvals"
+	"github.com/commondatageek/delivery-forecast/internal/linear"
 	"github.com/commondatageek/delivery-forecast/internal/util"
 )
 
@@ -24,6 +25,7 @@ type SimFlags struct {
 	SampleEnd        *string
 	RandomSeed       *int64
 	TypicalEngineers flagvals.StringList
+	Teams            *linear.TeamKeyList
 }
 
 // AddSim registers SimFlags's block onto fs and returns the bundle. The
@@ -41,6 +43,7 @@ func AddSim(fs *flag.FlagSet) *SimFlags {
 	sf.SampleEnd = fs.String("sample-end", "now", `sample data end date (YYYY-MM-DD; or: now, yesterday, today, tomorrow, "-3 months")`)
 	sf.RandomSeed = fs.Int64("random-seed", 0, "seed for the random number generator (default: time-based, non-deterministic)")
 	fs.Var(&sf.TypicalEngineers, "typical-engineers", "comma-separated list of the team's typical engineers to build the sample pool from (default: all)")
+	sf.Teams = AddTeams(fs, "comma-separated team keys to scope to (e.g. ENG,DATA), or \"all\" to combine every team; required when the data holds more than one team")
 	return sf
 }
 
@@ -49,6 +52,7 @@ func AddSim(fs *flag.FlagSet) *SimFlags {
 // (after the request has been validated), and Progress by the caller.
 func (sf *SimFlags) Base(fs *flag.FlagSet, sampleStart, sampleEnd, now time.Time) app.SimBase {
 	return app.SimBase{
+		Teams:            *sf.Teams,
 		TypicalEngineers: sf.TypicalEngineers,
 		Engineers:        sf.Engineers.Count(),
 		EngineerNames:    sf.Engineers.Names(),

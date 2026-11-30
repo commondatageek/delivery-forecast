@@ -1,0 +1,18 @@
+==== stdout
+==== stderr
+INFO  effective flag values for this run:
+INFO  FLAG          VALUE                          SOURCE
+INFO  config                                       default
+INFO  end           2025-03-15                     CLI flag
+INFO  format        csv                            default
+INFO  input         testdata/golden/multiteam.csv  CLI flag
+INFO  milestone                                    default
+INFO  out                                          default
+INFO  project       Search Revamp                  CLI flag
+INFO  start                                        default
+INFO  stdin-format                                 default
+INFO  teams                                        default
+INFO  window        28                             default
+==== error
+this data holds 2 teams: DATA (7), ENG (5)
+choose with -teams (e.g. -teams DATA), or -teams all to combine them

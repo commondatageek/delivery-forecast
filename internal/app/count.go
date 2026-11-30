@@ -14,9 +14,10 @@ type CountRequest struct {
 // CountResult is the outcome of RunCount.
 type CountResult struct {
 	Warnings  []string
+	Scope     TeamScope
 	Projects  []counts.Project
 	Total     int
-	ShowTeams bool // no -teams given and the loaded set has > 1 team
+	ShowTeams bool // more than one team in scope
 }
 
 // Validate exists so every request has one; count has nothing to check.
@@ -30,14 +31,11 @@ func RunCount(req CountRequest) (*CountResult, error) {
 	}
 	opts := req.Options
 
-	allTeams := DistinctTeamKeys(req.Issues)
-	multiTeam := len(allTeams) > 1
-
-	if msg := BlendingTeamsWarning(opts.Teams, allTeams); msg != "" {
-		res.Warnings = append(res.Warnings, msg)
+	filtered, scope, err := scopeTeams(req.Issues, opts.Teams)
+	res.Scope = scope
+	if err != nil {
+		return res, err
 	}
-
-	filtered := issues.Filter{Teams: opts.Teams}.Apply(req.Issues)
 
 	pmCounts, activity := counts.Aggregate(toCountsIssues(filtered))
 	if len(pmCounts) == 0 {
@@ -45,6 +43,6 @@ func RunCount(req CountRequest) (*CountResult, error) {
 	}
 
 	res.Projects, res.Total = counts.Compute(pmCounts, activity, opts.Since)
-	res.ShowTeams = len(opts.Teams) == 0 && multiTeam
+	res.ShowTeams = len(scope.Teams) > 1
 	return res, nil
 }

@@ -18,6 +18,7 @@ func describeWindow(start, end time.Time, days int) string {
 
 // SimItems writes the `sim items` report.
 func SimItems(w io.Writer, res *app.ItemsResult) {
+	Scope(w, res.Run.TeamScope.Label())
 	fmt.Fprintf(w, "%s, %s -> how many items?\n\n", res.Run.ModeLabel, describeWindow(res.TargetStart, res.TargetEnd, res.EffectiveDays))
 
 	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
@@ -31,6 +32,7 @@ func SimItems(w io.Writer, res *app.ItemsResult) {
 // SimDays writes the `sim days` report: the grouped trajectory when more than
 // one item count was requested, otherwise the single-value table.
 func SimDays(w io.Writer, res *app.DaysResult, items []int) {
+	Scope(w, res.Run.TeamScope.Label())
 	if len(items) > 1 {
 		trajectory(w, res)
 		return
@@ -82,6 +84,7 @@ func trajectory(w io.Writer, res *app.DaysResult) {
 
 // SimProbability writes the `sim probability` report.
 func SimProbability(w io.Writer, res *app.ProbabilityResult) {
+	Scope(w, res.Run.TeamScope.Label())
 	windowDescription := describeWindow(res.TargetStart, res.TargetEnd, res.EffectiveDays)
 
 	if res.Items >= 0 {

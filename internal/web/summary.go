@@ -48,17 +48,14 @@ func (s *Server) handleSummary(w http.ResponseWriter, r *http.Request) {
 	for _, c := range sum.Readiness {
 		ready = append(ready, readiness{c.Command, c.Excluded, c.Status})
 	}
-	teams, assignees := sum.Teams, sum.Assignees
-	if teams == nil {
-		teams = []string{}
-	}
+	assignees := sum.Assignees
 	if assignees == nil {
 		assignees = []string{}
 	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"path":             path,
 		"issues":           sum.Issues,
-		"teams":            teams,
+		"teams":            newTeamDTOs(sum.Teams),
 		"projects":         projects,
 		"assignees":        assignees,
 		"earliest_created": dateOrNil(sum.EarliestCreated),

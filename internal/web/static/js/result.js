@@ -33,6 +33,7 @@ export function renderResult(container, command, result, params) {
   clear(container);
   const warn = warningsBox(result.warnings);
   if (warn) container.append(warn);
+  if (result.scope) container.append(el('p', { class: 'scope', text: `Scope: ${result.scope}` }));
 
   const panels = [];
   const hasHTML = result.exports.includes('html');

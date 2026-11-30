@@ -2,6 +2,7 @@ package importmap
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"reflect"
 	"strings"
@@ -390,5 +391,103 @@ func TestApply_StatusColumnAndNoStatusRule(t *testing.T) {
 	}
 	if last := rep.Status[len(rep.Status)-1]; last.Status != "unknown" || last.N != 1 || len(rep.Status) != 5 {
 		t.Fatalf("status report = %+v, want the four statuses at 0 plus unknown 1", rep.Status)
+	}
+}
+
+// teamCSV has a repeated Labels header, as Jira writes one column per label.
+const teamCSV = `Key,Labels,Labels
+A-1,billing,
+A-2,Infra,Billing
+A-3,,infra
+A-4,misc,
+A-5,,
+A-6,Misc,docs
+`
+
+const teamRule = small + `team:
+  column: Labels
+  values:
+    Billing: Payments
+    Infra: Platform
+    Search: Discovery
+`
+
+func TestApply_TeamRule(t *testing.T) {
+	h, r := csvRows(t, teamCSV)
+	got, rep, err := Apply(mustParse(t, teamRule+"  unmatched: Other\n"), h, r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A-2 carries both labels; Billing is listed first in the rule, so it
+	// wins whatever order the cells are in.
+	wantTeams := []string{"Payments", "Payments", "Platform", "Other", "Other", "Other"}
+	for i, it := range got {
+		if it.TeamKey != wantTeams[i] || it.TeamName != wantTeams[i] {
+			t.Errorf("%s: team = %q/%q, want %q", it.Identifier, it.TeamKey, it.TeamName, wantTeams[i])
+		}
+	}
+	want := []TeamCount{
+		{"Payments", 2, []ValueCount{{"billing", 2}}},
+		{"Platform", 1, []ValueCount{{"infra", 1}}},
+		{"Discovery", 0, []ValueCount{}},
+		{"Other", 3, []ValueCount{{"(unmatched)", 3}}},
+	}
+	if !reflect.DeepEqual(rep.Teams, want) {
+		t.Errorf("Report.Teams = %+v, want %+v", rep.Teams, want)
+	}
+	if len(rep.Excluded) != 0 || rep.Imported != 6 {
+		t.Errorf("Excluded = %+v, Imported = %d", rep.Excluded, rep.Imported)
+	}
+}
+
+func TestApply_TeamRuleExcludesUnmatched(t *testing.T) {
+	h, r := csvRows(t, teamCSV)
+	got, rep, err := Apply(mustParse(t, teamRule+"  unmatched: exclude\n"), h, r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 3 || rep.Imported != 3 {
+		t.Fatalf("imported %d issues, want 3", len(got))
+	}
+	if want := []ValueCount{{"no team match", 3}}; !reflect.DeepEqual(rep.Excluded, want) {
+		t.Errorf("Excluded = %+v, want %+v", rep.Excluded, want)
+	}
+}
+
+func TestApply_TeamRuleUnmatchedIsAnError(t *testing.T) {
+	probs := applyErr(t, teamRule, teamCSV)
+	want := []string{`team: 3 rows match no entry in team.values; values in column "Labels" on those rows: "misc" (2), (empty) (1), "docs" (1); ` +
+		`add them to team.values, or set team.unmatched to a team name or to exclude`}
+	if !reflect.DeepEqual(probs, want) {
+		t.Fatalf("problems = %q, want %q", probs, want)
+	}
+}
+
+func TestApply_TeamRuleCapsUnmatchedValues(t *testing.T) {
+	var csv strings.Builder
+	csv.WriteString("Key,Labels\n")
+	for i := 0; i < maxTeamValues+3; i++ {
+		fmt.Fprintf(&csv, "A-%d,label-%02d\n", i, i)
+	}
+	probs := applyErr(t, teamRule, csv.String())
+	if len(probs) != 1 || !strings.Contains(probs[0], `"label-19" (1) and 3 more;`) || strings.Contains(probs[0], "label-20") {
+		t.Fatalf("problems = %q, want the first %d values and \"and 3 more\"", probs, maxTeamValues)
+	}
+}
+
+func TestApply_TeamRuleUnmatchedRowsExcludedBeforeValidation(t *testing.T) {
+	// The row with no identifier matches no team; with unmatched: exclude it
+	// is dropped before the identifier check, like any excluded row.
+	h, r := csvRows(t, "Key,Labels\nA-1,Billing\n,misc\n")
+	if _, _, err := Apply(mustParse(t, teamRule+"  unmatched: exclude\n"), h, r); err != nil {
+		t.Fatalf("Apply: %v", err)
+	}
+}
+
+func TestApply_TeamRuleMissingColumn(t *testing.T) {
+	probs := applyErr(t, teamRule, "Key,Label\nA-1,Billing\n")
+	want := []string{`team.column: no column "Labels" in the file (closest: "Label")`}
+	if !reflect.DeepEqual(probs, want) {
+		t.Fatalf("problems = %q, want %q", probs, want)
 	}
 }

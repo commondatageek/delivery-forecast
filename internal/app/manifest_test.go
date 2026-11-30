@@ -36,6 +36,7 @@ func TestNewManifest_Assembly(t *testing.T) {
 		Run: SimRun{
 			Mode:            simulate.ModeAnonymous,
 			Seed:            42,
+			TeamScope:       TeamScope{Given: true, Teams: []string{"ENG"}, InScope: 5, Loaded: 12},
 			SampleStart:     day(2025, 1, 1),
 			SampleEnd:       day(2025, 2, 1),
 			Pool:            pool,
@@ -55,14 +56,18 @@ func TestNewManifest_Assembly(t *testing.T) {
 		GeneratedAt:    generated,
 	})
 
-	if m.SchemaVersion != 3 {
-		t.Fatalf("SchemaVersion = %d, want 3", m.SchemaVersion)
+	if m.SchemaVersion != 4 {
+		t.Fatalf("SchemaVersion = %d, want 4", m.SchemaVersion)
 	}
 	if m.GeneratedAt != "2025-03-15T10:30:00Z" {
 		t.Errorf("GeneratedAt = %q", m.GeneratedAt)
 	}
 	if m.Binary.GitSHA != "abc" || m.Data.Input.Path != "/data/test.db" || !reflect.DeepEqual(m.Flags, flags) || m.Invocation.WorkingDir != "/w" {
 		t.Errorf("caller-supplied sections not passed through: %+v", m)
+	}
+
+	if want := (TeamsSection{Given: true, Names: []string{"ENG"}, IssuesInScope: 5, IssuesLoaded: 12}); !reflect.DeepEqual(m.Data.Teams, want) {
+		t.Errorf("Data.Teams = %+v, want %+v", m.Data.Teams, want)
 	}
 
 	ex := m.Data.Exclusions

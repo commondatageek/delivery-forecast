@@ -34,6 +34,7 @@ func cmdCheck(args []string) error {
 	}
 
 	report.Check(os.Stdout, len(raw), r.InputPath, app.CheckReadiness(raw))
+	report.Teams(os.Stdout, app.TeamCounts(raw))
 
 	if r.Request.Exclusions != "" {
 		// A file that can't be read is a finding about the file, not a failure

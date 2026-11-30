@@ -25,6 +25,7 @@ INFO  simulations        2000                              CLI flag
 INFO  stdin-format                                         default
 INFO  target-end-date                                      default
 INFO  target-start-date  tomorrow                          default
+INFO  teams                                                default
 INFO  typical-engineers                                    default
 INFO  whole-team         false                             default
 ==== error

@@ -1,5 +1,5 @@
 import { apiGet, upload } from './api.js';
-import { el, clear } from './util.js';
+import { el, clear, NO_TEAM, ALL_TEAMS } from './util.js';
 
 const START_CHOICES = ['today', 'tomorrow', 'yesterday', '-3 months', '-6 months'];
 const END_CHOICES = ['now', ...START_CHOICES];
@@ -49,6 +49,44 @@ function toggleChips(input, values) {
   input.addEventListener('input', sync);
   sync();
   return wrap;
+}
+
+/**
+ * teamChips renders the -teams picker for a loaded file: one chip per team
+ * with its issue count, and, when there is more than one team, an "all" chip
+ * and a note that a choice is required. "all" and team names exclude each
+ * other, as the server requires.
+ */
+function teamChips(input, teams) {
+  if (!teams.some((t) => t.name !== NO_TEAM)) return null; // no team names to pick from
+  const several = teams.length > 1;
+  const wrap = el('div', { class: 'chips' });
+  const current = () => input.value.split(',').map((s) => s.trim()).filter(Boolean);
+  const same = (a, b) => a.toUpperCase() === b.toUpperCase();
+  const sync = () => {
+    const cur = current();
+    for (const chip of wrap.children) chip.classList.toggle('on', cur.some((c) => same(c, chip.dataset.value)));
+  };
+  const chip = (value, text) => el('span', {
+    class: 'chip', dataset: { value }, text,
+    onclick: () => {
+      let cur = current();
+      if (same(value, ALL_TEAMS)) cur = cur.some((c) => same(c, ALL_TEAMS)) ? [] : [ALL_TEAMS];
+      else {
+        cur = cur.filter((c) => !same(c, ALL_TEAMS));
+        const i = cur.findIndex((c) => same(c, value));
+        if (i >= 0) cur.splice(i, 1); else cur.push(value);
+      }
+      input.value = cur.join(',');
+      sync();
+    },
+  });
+  for (const t of teams) wrap.append(chip(t.name, `${t.name} · ${t.issues}`));
+  if (several) wrap.append(chip(ALL_TEAMS, 'all'));
+  input.addEventListener('input', sync);
+  sync();
+  if (!several) return wrap;
+  return el('div', {}, wrap, el('small', { class: 'teams-note', text: `This file holds ${teams.length} teams: choose one or more, or all.` }));
 }
 
 /**
@@ -111,7 +149,7 @@ export function renderForm(container, command, params, ctx) {
         }
         case 'team-list':
           input = el('input', { type: 'text', id, placeholder, value: initial });
-          extra = el('div', {}, input, toggleChips(input, summary?.teams ?? []));
+          extra = el('div', {}, input, teamChips(input, summary?.teams ?? []));
           break;
         case 'string':
           input = el('input', { type: 'text', id, placeholder, value: initial });

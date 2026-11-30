@@ -25,6 +25,7 @@ INFO  simulations        2000                              CLI flag
 INFO  stdin-format                                         default
 INFO  target-end-date                                      default
 INFO  target-start-date  2025-03-16                        CLI flag
+INFO  teams                                                default
 INFO  typical-engineers  alice,zed                         CLI flag
 INFO  whole-team         false                             default
 WARN  -typical-engineers engineer "zed" not found in data

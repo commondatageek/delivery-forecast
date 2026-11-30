@@ -170,6 +170,21 @@ func TestParse_Errors(t *testing.T) {
 		{"override needs status_name", base + "status:\n  column: C\n  values: {Done: completed}\n  overrides: {X: canceled}\n", "status.overrides: needs columns.status_name"},
 		{"resolution override needs resolution", base + "status:\n  column: C\n  values: {Done: completed}\n  resolution_overrides: {X: canceled}\n", "status.resolution_overrides: needs columns.resolution"},
 		{"status twice", base + "  status: S\nstatus:\n  column: C\n  values: {Done: completed}\n", "status: can't be used together with columns.status"},
+		{"team with team_key", base + "  team_key: Project key\nteam:\n  column: Labels\n  values: {A: Alpha}\n", "team: can't be used together with columns.team_key"},
+		{"team with team_name", base + "  team_name: Project name\nteam:\n  column: Labels\n  values: {A: Alpha}\n", "team: can't be used together with columns.team_name"},
+		{"team without column", base + "team:\n  values: {A: Alpha}\n", "team.column: required"},
+		{"team without values", base + "team:\n  column: Labels\n", "team.values: required"},
+		{"team with no entries", base + "team:\n  column: Labels\n  values: {}\n", "team.values: needs at least one entry"},
+		{"team unknown key", base + "team:\n  column: Labels\n  values: {A: Alpha}\n  default: Other\n", `team: unknown key "default" (expected column, values, unmatched)`},
+		{"team duplicate value", base + "team:\n  column: Labels\n  values:\n    Infra: Platform\n    infra: Platform\n", `team.values: "Infra" and "infra" are the same value`},
+		{"team name with comma", base + "team:\n  column: Labels\n  values:\n    A: \"Alpha, Beta\"\n", `team.values["A"]: team name "Alpha, Beta" can't contain a comma`},
+		{"team name empty", base + "team:\n  column: Labels\n  values:\n    A: \"\"\n", `team.values["A"]: empty team name`},
+		{"team named all", base + "team:\n  column: Labels\n  values:\n    A: All\n", `team.values["A"]: "All" can't be a team name`},
+		{"team named none", base + "team:\n  column: Labels\n  values:\n    A: (none)\n", `team.values["A"]: "(none)" can't be a team name`},
+		{"team named exclude", base + "team:\n  column: Labels\n  values:\n    A: exclude\n", `team.values["A"]: "exclude" can't be a team name`},
+		{"team names differ by case", base + "team:\n  column: Labels\n  values:\n    A: Platform\n    B: platform\n", `team.values["B"]: "Platform" and "platform" are the same team; spell it one way`},
+		{"unmatched differs by case", base + "team:\n  column: Labels\n  values:\n    A: Other\n  unmatched: other\n", `team.unmatched: "Other" and "other" are the same team; spell it one way`},
+		{"unmatched named all", base + "team:\n  column: Labels\n  values: {A: Alpha}\n  unmatched: all\n", `team.unmatched: "all" can't be a team name`},
 		{"when missing", base + "time_format: \"2006-01-02\"\nstatus: {column: C, values: {Done: completed}}\ntimestamps:\n  completed_at: {columns: [R]}\n", "timestamps.completed_at.when: required"},
 		{"when invalid", base + "time_format: \"2006-01-02\"\nstatus: {column: C, values: {Done: completed}}\ntimestamps:\n  completed_at: {columns: [R], when: done}\n", `timestamps.completed_at.when: "done" is not a status`},
 		{"when needs status", base + "time_format: \"2006-01-02\"\ntimestamps:\n  completed_at: {columns: [R], when: completed}\n", "timestamps.completed_at.when: needs a status rule"},
@@ -212,5 +227,33 @@ func TestParse_UnquotedApostropheKey(t *testing.T) {
 	}
 	if m.Status.Overrides[0].Raw != "won't do" {
 		t.Fatalf("override key = %q", m.Status.Overrides[0].Raw)
+	}
+}
+
+func TestParse_TeamRule(t *testing.T) {
+	m := mustParse(t, base+`team:
+  column: Labels
+  values:
+    Billing: Payments
+    payments: Payments
+    Infra: " Platform "
+  unmatched: Other
+`)
+	want := &TeamRule{
+		Column:    "Labels",
+		Values:    []TeamMatch{{"Billing", "Payments"}, {"payments", "Payments"}, {"Infra", "Platform"}},
+		Unmatched: "Other",
+	}
+	if !reflect.DeepEqual(m.Team, want) {
+		t.Errorf("Team = %+v, want %+v", m.Team, want)
+	}
+
+	m = mustParse(t, base+"team:\n  column: Labels\n  values: {A: Alpha}\n  unmatched: Exclude\n")
+	if !m.Team.ExcludeUnmatched || m.Team.Unmatched != "" {
+		t.Errorf("unmatched: Exclude -> %+v, want ExcludeUnmatched", m.Team)
+	}
+
+	if m := mustParse(t, base); m.Team != nil {
+		t.Errorf("no team block: Team = %+v, want nil", m.Team)
 	}
 }

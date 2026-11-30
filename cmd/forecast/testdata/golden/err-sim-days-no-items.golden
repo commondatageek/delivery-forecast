@@ -17,6 +17,7 @@ INFO  sample-start       2025-01-01                        CLI flag
 INFO  simulations        2000                              CLI flag
 INFO  stdin-format                                         default
 INFO  target-start-date  tomorrow                          default
+INFO  teams                                                default
 INFO  typical-engineers                                    default
 INFO  whole-team         false                             default
 ==== error

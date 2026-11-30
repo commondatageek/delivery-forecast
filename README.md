@@ -238,15 +238,16 @@ subcommands unless noted.
 |---|---|
 | `-input` | **Required.** A SQLite database (`.db`/`.sqlite`/`.sqlite3`), CSV, or JSON file. `-` reads stdin. |
 | `-stdin-format` | `csv` or `json`. Required when `-input -`. |
-| `-teams` | Comma-separated team keys to scope to (e.g. `ENG,DATA`), or `all` to combine every team. **Required when the data holds more than one team.** Available on `aging`, `cfd`, `count`, `history`; `sim` has no team filter yet. |
+| `-teams` | Comma-separated team keys to scope to (e.g. `ENG,DATA`), or `all` to combine every team. **Required when the data holds more than one team.** Available on `aging`, `cfd`, `count`, `history` and every `sim` subcommand. |
 | `-config` | Path to a YAML file of flag values; see [Config files](#config-files). |
 | `-db` | Deprecated alias for `-input` (SQLite only, logs a warning) on `aging`, `cfd`, `count`, and `sim`. |
 
-If your data spans several teams, `aging`, `cfd`, `count`, and `history` stop
-and list them until you choose with `-teams` (`-teams all` combines them on
+If your data spans several teams, `sim`, `aging`, `cfd`, `count`, and `history`
+stop and list them until you choose with `-teams` (`-teams all` combines them on
 purpose). Issues with no team are listed and selected as `(none)`, and a name
 that matches no team is an error. Reports then start with a `Scope:` line
-naming the teams and how many issues they cover. With one team, `-teams` is
+naming the teams and how many issues they cover. For `sim`, the sample pool
+(and `sim backtest`'s issue set) is built from the chosen teams only. With one team, `-teams` is
 optional and nothing changes. Every other flag is listed under its command
 below.
 

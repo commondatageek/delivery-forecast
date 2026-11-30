@@ -44,8 +44,8 @@ type BacktestResult struct {
 // against: exact project match (required), exact milestone match (optional,
 // only within that project), excluding canceled issues — Issue.IsCanceled
 // also covers "duplicate" (D7), matching the old ProjectMilestoneIssues
-// query's `state_type NOT IN ('canceled', 'duplicate')`. No team filtering,
-// same as before.
+// query's `state_type NOT IN ('canceled', 'duplicate')`. all is already
+// scoped by team (preparePool).
 func backtestIssueSet(all []issues.Issue, project, milestone string) []issues.Issue {
 	scoped := issues.Filter{Project: project, Milestone: milestone}.Apply(all)
 	var out []issues.Issue
@@ -97,7 +97,7 @@ func SimBacktest(req BacktestRequest) (*BacktestResult, error) {
 		return res, err
 	}
 
-	scoped := backtestIssueSet(req.Issues, req.Project, req.Milestone)
+	scoped := backtestIssueSet(run.scoped, req.Project, req.Milestone)
 	if len(scoped) == 0 {
 		if req.Milestone != "" {
 			return res, &FieldError{

@@ -1,0 +1,24 @@
+==== stdout
+==== stderr
+INFO  effective flag values for this run:
+INFO  FLAG               VALUE                          SOURCE
+INFO  confidence                                        default
+INFO  config                                            default
+INFO  db                                                default
+INFO  engineers                                         default
+INFO  exclusions                                        default
+INFO  goroutines         4                              CLI flag
+INFO  input              testdata/golden/multiteam.csv  CLI flag
+INFO  items              3                              CLI flag
+INFO  manifest                                          default
+INFO  random-seed        42                             CLI flag
+INFO  sample-end         2025-03-15                     CLI flag
+INFO  sample-start       2025-01-01                     CLI flag
+INFO  simulations        2000                           CLI flag
+INFO  stdin-format                                      default
+INFO  target-start-date  2025-03-16                     CLI flag
+INFO  teams              OPS                            CLI flag
+INFO  typical-engineers                                 default
+INFO  whole-team         true                           CLI flag
+==== error
+-teams: no team "OPS" in this data; teams are: DATA, ENG

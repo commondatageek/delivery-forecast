@@ -76,6 +76,7 @@ func prepareSimItems(rc *runContext, b any) (*runner, error) {
 			return out, err
 		}
 		out.Result = newItemsDTO(res)
+		out.TeamScope = res.Run.TeamScope.Label()
 		out.Exports = map[string]export{
 			"text":     textExport(func(w io.Writer) error { report.SimItems(w, res); return nil }),
 			"json":     jsonExport(out.Result),
@@ -109,6 +110,7 @@ func prepareSimDays(rc *runContext, b any) (*runner, error) {
 			return out, err
 		}
 		out.Result = newDaysDTO(res, req.Items)
+		out.TeamScope = res.Run.TeamScope.Label()
 		out.Exports = map[string]export{
 			"text":     textExport(func(w io.Writer) error { report.SimDays(w, res, req.Items); return nil }),
 			"json":     jsonExport(out.Result),
@@ -138,6 +140,7 @@ func prepareSimProbability(rc *runContext, b any) (*runner, error) {
 			return out, err
 		}
 		out.Result = newProbabilityDTO(res)
+		out.TeamScope = res.Run.TeamScope.Label()
 		out.Exports = map[string]export{
 			"text":     textExport(func(w io.Writer) error { report.SimProbability(w, res); return nil }),
 			"json":     jsonExport(out.Result),
@@ -166,6 +169,7 @@ func prepareSimBacktest(rc *runContext, b any) (*runner, error) {
 			return out, err
 		}
 		out.Result = newBacktestDTO(res, req.Today)
+		out.TeamScope = res.Run.TeamScope.Label()
 		out.Exports = map[string]export{
 			"text": textExport(func(w io.Writer) error {
 				report.BacktestText(w, res, req.SampleStart, req.SampleEnd, req.Today)

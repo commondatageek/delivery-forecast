@@ -62,7 +62,18 @@ type Resolved struct {
 
 type DataSection struct {
 	Input      DataFile          `json:"input"`
+	Teams      TeamsSection      `json:"teams"`
 	Exclusions ExclusionsSection `json:"exclusions"`
+}
+
+// TeamsSection records which teams' issues the run was scoped to, out of the
+// loaded input.
+type TeamsSection struct {
+	Given         bool     `json:"given"` // -teams was passed
+	All           bool     `json:"all"`   // ... as "all"
+	Names         []string `json:"names"` // teams in scope, as spelled in the data
+	IssuesInScope int      `json:"issues_in_scope"`
+	IssuesLoaded  int      `json:"issues_loaded"`
 }
 
 // ExclusionsSection records both what the exclusions file said and what it
@@ -226,7 +237,7 @@ func NewManifest(in ManifestInputs) *Manifest {
 	})
 
 	return &Manifest{
-		SchemaVersion: 3,
+		SchemaVersion: 4,
 		GeneratedAt:   in.GeneratedAt.UTC().Format(time.RFC3339),
 		Binary:        in.Binary,
 		Invocation:    in.Invocation,
@@ -246,6 +257,13 @@ func NewManifest(in ManifestInputs) *Manifest {
 		},
 		Data: DataSection{
 			Input: in.Input,
+			Teams: TeamsSection{
+				Given:         run.TeamScope.Given,
+				All:           run.TeamScope.All,
+				Names:         append([]string{}, run.TeamScope.Teams...),
+				IssuesInScope: run.TeamScope.InScope,
+				IssuesLoaded:  run.TeamScope.Loaded,
+			},
 			Exclusions: ExclusionsSection{
 				Path:              in.ExclusionsPath,
 				Source:            run.Exclusions,

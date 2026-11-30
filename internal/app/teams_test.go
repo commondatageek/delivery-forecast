@@ -50,7 +50,7 @@ func TestTeamCounts(t *testing.T) {
 func TestScopeTeams(t *testing.T) {
 	multi := teamIssues("ENG", "DATA", "ENG", "") // A=ENG B=DATA C=ENG D=(none)
 	const needTeams = "this data holds 3 teams: DATA (1), ENG (2), (none) (1)\n" +
-		"choose with -teams (e.g. -teams DATA), or -teams all to combine them"
+		"choose with -teams (e.g. -teams ENG), or -teams all to combine them"
 
 	tests := []struct {
 		name      string

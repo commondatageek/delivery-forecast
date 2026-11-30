@@ -1,0 +1,36 @@
+==== stdout
+Scope: all 2 teams (12 issues)
+
+whole-team throughput, 2025-03-16 to 2025-03-29 (14 days) -> probability of completing N items
+  (each row's % is also that many items' confidence level; see `sim items -confidence`)
+  1 items: 71.1%
+  2 items: 32.9%
+  3 items: 11.8%
+  4 items: 2.8%
+  5 items: 0.2%
+  6 items: 0.1%
+  7 items: 0.0%
+==== stderr
+INFO  effective flag values for this run:
+INFO  FLAG               VALUE                          SOURCE
+INFO  config                                            default
+INFO  days               14                             CLI flag
+INFO  db                                                default
+INFO  engineers                                         default
+INFO  exclusions                                        default
+INFO  goroutines         4                              CLI flag
+INFO  input              testdata/golden/multiteam.csv  CLI flag
+INFO  items              -1                             default
+INFO  manifest                                          default
+INFO  random-seed        42                             CLI flag
+INFO  sample-end         2025-03-15                     CLI flag
+INFO  sample-start       2025-01-01                     CLI flag
+INFO  simulations        2000                           CLI flag
+INFO  stdin-format                                      default
+INFO  target-end-date                                   default
+INFO  target-start-date  2025-03-16                     CLI flag
+INFO  teams              ALL                            CLI flag
+INFO  typical-engineers                                 default
+INFO  whole-team         true                           CLI flag
+==== error
+<nil>

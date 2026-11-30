@@ -1,6 +1,8 @@
 package app
 
 import (
+	"errors"
+	"fmt"
 	"reflect"
 	"testing"
 
@@ -92,5 +94,49 @@ func TestPreparePool_WholeTeamIgnoresPerEngineerExclusions(t *testing.T) {
 	}
 	if want := []string{"exclusions: per-engineer entries are ignored in -whole-team mode"}; !reflect.DeepEqual(warns, want) {
 		t.Errorf("warnings = %q, want %q", warns, want)
+	}
+}
+
+// The pool is built from the chosen team's issues only, and several teams
+// with no choice is an error rather than a combined pool.
+func TestPreparePool_ScopesByTeam(t *testing.T) {
+	b := constantBase()
+	for i := range b.Issues {
+		b.Issues[i].TeamKey = "ENG"
+	}
+	engIssues := len(b.Issues)
+	b.Issues = append(b.Issues, issues.Issue{
+		Identifier: "D-1", TeamKey: "DATA", Assignee: "dana", Status: issues.StatusCompleted, CompletedAt: localDay(2025, 1, 4),
+	})
+	mode, err := b.mode()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, _, err = preparePool(b, mode, false)
+	var fe *FieldError
+	if !errors.As(err, &fe) || !reflect.DeepEqual(fe.Fields, []string{"teams"}) {
+		t.Fatalf("no -teams: err = %v, want FieldError on teams", err)
+	}
+
+	b.Teams = []string{"eng"}
+	run, _, err := preparePool(b, mode, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if run.Assignees["dana"] || len(run.scoped) != engIssues {
+		t.Errorf("ENG pool: assignees = %v, scoped = %d issues, want no dana and %d", run.Assignees, len(run.scoped), engIssues)
+	}
+	if got, want := run.TeamScope.Label(), fmt.Sprintf("team ENG (%d of %d issues)", engIssues, engIssues+1); got != want {
+		t.Errorf("TeamScope = %q, want %q", got, want)
+	}
+
+	b.Teams = []string{AllTeams}
+	run, _, err = preparePool(b, mode, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !run.Assignees["dana"] || !run.TeamScope.All {
+		t.Errorf("all teams: assignees = %v, scope = %+v, want dana included", run.Assignees, run.TeamScope)
 	}
 }

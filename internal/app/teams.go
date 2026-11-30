@@ -135,11 +135,15 @@ func scopeTeams(items []issues.Issue, teams []string) ([]issues.Issue, TeamScope
 	if !scope.Given {
 		if len(present) > 1 {
 			counted := make([]string, len(present))
+			example := present[0] // the largest real team; NoTeam sorts last, so never present[0]
 			for i, tc := range present {
 				counted[i] = fmt.Sprintf("%s (%d)", tc.Team, tc.Issues)
+				if tc.Issues > example.Issues && foldTeam(tc.Team) != foldTeam(issues.NoTeam) {
+					example = tc
+				}
 			}
 			return fail("this data holds %d teams: %s\nchoose with -teams (e.g. -teams %s), or -teams %s to combine them",
-				len(present), strings.Join(counted, ", "), quoteTeam(present[0].Team), AllTeams)
+				len(present), strings.Join(counted, ", "), quoteTeam(example.Team), AllTeams)
 		}
 		return everything()
 	}

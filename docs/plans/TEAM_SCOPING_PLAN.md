@@ -1,6 +1,6 @@
 # Implementation plan: team scoping
 
-Status: **Phase A implemented** (2026-11-29); Phases B–D planned.
+Status: **Phases A and B implemented** (2026-11-29); Phases C and D planned.
 Written 2026-11-29.
 
 One file can hold several teams' (or work queues') issues — a Jira export of
@@ -183,7 +183,13 @@ were updated here rather than in step 16.
    single-team goldens must be byte-identical. `web_parity_test.go` stays
    green.
 
-### Phase B — `-teams` on sim
+### Phase B — `-teams` on sim — done
+
+As built: the flag is registered once in `params.AddSim`, so all four
+subcommands and their web forms get it; `SimRun.TeamScope` carries the scope
+and an unexported `scoped` slice hands the team-scoped issues to
+`sim backtest`; the manifest section is `data.teams`
+(`given`, `all`, `names`, `issues_in_scope`, `issues_loaded`).
 
 6. **`SimBase.Teams`; `preparePool` calls `scopeTeams` first**, before
    `completedForPool`. `SimRun` carries the `TeamScope`. `sim backtest`

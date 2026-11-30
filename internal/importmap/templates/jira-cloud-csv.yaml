@@ -24,6 +24,16 @@ columns:
   # "Custom field (Dev)" may credit the right person; or forecast with
   # -whole-team and ignore assignees entirely.
   assignee: Assignee
+  # Team = the Jira project. If one project holds several teams' work,
+  # remove these two lines and add a top-level `team:` rule instead, which
+  # names each row's team from a column such as Labels or Components:
+  #   team:
+  #     column: Labels
+  #     values:              # <value in the export>: <team name>
+  #       Billing: Payments
+  #       Checkout: Payments
+  #       Infra: Platform
+  #     unmatched: Other     # or `exclude`; omit to see what didn't match
   team_key: Project key
   team_name: Project name
   # "Project" (used by count, history and sim backtest) = the parent epic.

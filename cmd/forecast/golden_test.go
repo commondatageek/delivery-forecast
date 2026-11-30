@@ -111,6 +111,8 @@ func goldenCases() []goldenCase {
 		c("check-exclusions", cmdCheck, "-input @M -exclusions @X"),
 		c("check-bad-exclusions", cmdCheck, "-input @S -exclusions @B"),
 		c("import-dry-run", cmdImport, "-from @J -map testdata/golden/jira-mapping.yaml -dry-run"),
+		c("import-team-rule", cmdImport, "-from @J -map testdata/golden/team-jira-mapping.yaml -dry-run"),
+		c("err-import-unmatched-team", cmdImport, "-from @J -map testdata/golden/team-unmatched-jira-mapping.yaml -dry-run"),
 		c("err-import-bad-map", cmdImport, "-from @J -map testdata/golden/bad-jira-mapping.yaml -dry-run"),
 		c("err-import-unmatched-status", cmdImport, "-from @J -map testdata/golden/partial-jira-mapping.yaml -dry-run"),
 		c("err-import-no-out", cmdImport, "-from @J -map testdata/golden/jira-mapping.yaml"),

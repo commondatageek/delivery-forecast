@@ -202,6 +202,29 @@ Also note `Assignee` is whoever holds the issue at export time; if issues are
 handed between people, map a role field such as `Custom field (Dev)` instead,
 or forecast with `-whole-team`.
 
+**Several teams in one export.** If one Jira project holds several teams' (or
+work queues') issues, say which is which once, in the mapping file, with a
+`team` rule in place of the template's `team_key`/`team_name` lines:
+
+```yaml
+team:
+  column: Labels            # or Components, Assignee, any column
+  values:                   # <value in the export>: <team name>
+    Billing: Payments
+    Checkout: Payments
+    Infra: Platform
+  unmatched: Other          # or `exclude`
+```
+
+Leave `unmatched` out on the first run: the import then stops and lists every
+value it found that isn't under `values`, with counts, which is the quickest
+way to see what the column holds. After importing, every command asks which
+team you mean, so several teams are never combined by accident:
+
+```bash
+forecast sim items -input team.db -teams Payments -whole-team -days 30
+```
+
 ### From Linear
 
 `forecast linear` syncs issues from Linear into a local SQLite database, which

@@ -30,6 +30,7 @@ type Mapping struct {
 	Location    *time.Location
 	Columns     []ColumnRule    // YAML order
 	Status      *StatusRule     // nil when absent
+	Team        *TeamRule       // nil when absent
 	Timestamps  []TimestampRule // YAML order
 	Exclude     []ExcludeRule   // YAML order
 	Detect      []string
@@ -57,6 +58,27 @@ type StatusMatch struct {
 	Raw    string // as written in the YAML
 	Status issues.Status
 }
+
+// TeamRule assigns each row to a team (team_key and team_name) by the
+// values of one column: the first entry of Values, in YAML order, that
+// equals any of the row's values in Column wins. Column may be a repeated
+// header (Jira's Labels); every one of its cells is considered.
+type TeamRule struct {
+	Column           string
+	Values           []TeamMatch // YAML order
+	Unmatched        string      // team for rows matching no entry; "" when not given
+	ExcludeUnmatched bool        // drop rows matching no entry
+}
+
+// TeamMatch is one "<value>: <team>" entry of a TeamRule.
+type TeamMatch struct {
+	Raw  string // as written in the YAML
+	Team string
+}
+
+// excludeUnmatched is the team.unmatched value that drops unmatched rows
+// instead of naming a team for them.
+const excludeUnmatched = "exclude"
 
 // TimestampRule fills a lifecycle timestamp from the first non-empty of
 // Headers, but only on rows whose mapped status is in When.
@@ -114,6 +136,7 @@ type rawMapping struct {
 	Timezone   yaml.Node `yaml:"timezone"`
 	Columns    yaml.Node `yaml:"columns"`
 	Status     yaml.Node `yaml:"status"`
+	Team       yaml.Node `yaml:"team"`
 	Timestamps yaml.Node `yaml:"timestamps"`
 	Exclude    yaml.Node `yaml:"exclude"`
 	Detect     yaml.Node `yaml:"detect"`
@@ -143,6 +166,7 @@ func Parse(data []byte) (*Mapping, error) {
 	p.timezone(&raw.Timezone)
 	p.columns(&raw.Columns)
 	p.status(&raw.Status)
+	p.team(&raw.Team)
 	p.timestamps(&raw.Timestamps)
 	p.exclude(&raw.Exclude)
 	p.m.Detect = p.stringList(&raw.Detect, "detect")
@@ -465,6 +489,85 @@ func (p *parser) statusMap(n *yaml.Node, path string) []StatusMatch {
 		out = append(out, StatusMatch{Raw: key, Status: st})
 	}
 	return out
+}
+
+func (p *parser) team(n *yaml.Node) {
+	if !present(n) {
+		return
+	}
+	f := p.fields(n, "team", "column", "values", "unmatched")
+	for _, target := range []string{"team_key", "team_name"} {
+		if p.m.mapped(target) {
+			p.errf("team", "can't be used together with columns.%s", target)
+			return
+		}
+	}
+	r := &TeamRule{}
+	if f["column"] == nil {
+		p.errf("team.column", "required")
+	} else if v, ok := p.scalar(f["column"], "team.column"); ok {
+		if strings.TrimSpace(v) == "" {
+			p.errf("team.column", "empty header name")
+		}
+		r.Column = v
+	}
+
+	// spelling is the first spelling seen of each team name, so two names
+	// that differ only by case are caught: -teams couldn't tell them apart.
+	spelling := make(map[string]string)
+	teamName := func(v, path string) (string, bool) {
+		name := strings.TrimSpace(v)
+		switch {
+		case name == "":
+			p.errf(path, "empty team name")
+		case strings.Contains(name, ","):
+			p.errf(path, "team name %q can't contain a comma", name)
+		case norm(name) == "all" || norm(name) == norm(issues.NoTeam) || norm(name) == excludeUnmatched:
+			p.errf(path, "%q can't be a team name", name)
+		case spelling[norm(name)] != "" && spelling[norm(name)] != name:
+			p.errf(path, "%q and %q are the same team; spell it one way", spelling[norm(name)], name)
+		default:
+			spelling[norm(name)] = name
+			return name, true
+		}
+		return "", false
+	}
+
+	if f["values"] == nil {
+		p.errf("team.values", "required")
+	} else {
+		firstSpelling := make(map[string]string)
+		for _, kv := range p.pairs(f["values"], "team.values") {
+			key := kv[0].Value
+			path := fmt.Sprintf("team.values[%q]", key)
+			if prev, dup := firstSpelling[norm(key)]; dup {
+				p.errf("team.values", "%q and %q are the same value", prev, key)
+				continue
+			}
+			firstSpelling[norm(key)] = key
+			v, ok := p.scalar(kv[1], path)
+			if !ok {
+				continue
+			}
+			if name, ok := teamName(v, path); ok {
+				r.Values = append(r.Values, TeamMatch{Raw: key, Team: name})
+			}
+		}
+		if len(firstSpelling) == 0 && f["values"].Kind == yaml.MappingNode {
+			p.errf("team.values", "needs at least one entry")
+		}
+	}
+
+	if u := f["unmatched"]; u != nil {
+		if v, ok := p.scalar(u, "team.unmatched"); ok {
+			if norm(v) == excludeUnmatched {
+				r.ExcludeUnmatched = true
+			} else if name, ok := teamName(v, "team.unmatched"); ok {
+				r.Unmatched = name
+			}
+		}
+	}
+	p.m.Team = r
 }
 
 func (p *parser) timestamps(n *yaml.Node) {

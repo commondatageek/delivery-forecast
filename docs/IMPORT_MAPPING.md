@@ -84,6 +84,7 @@ nothing.
 | `timezone` | no | An IANA zone (`America/New_York`), `UTC` or `Local` (default). The zone the export's timestamps are written in. Jira uses the exporting user's profile zone. |
 | `columns` | yes | Field → column rule. Must include `identifier`. |
 | `status` | no | How each row's status is decided. |
+| `team` | no | Which team each row belongs to, by the values of one column. |
 | `timestamps` | no | Lifecycle timestamps kept only for some statuses. |
 | `exclude` | no | Rows to drop. |
 | `detect` | no | Headers that identify this kind of export (used by templates; see below). |
@@ -142,6 +143,45 @@ break the category rule need an override. In Jira, cancellations such as
 Without a status rule, issues have an unknown status and commands rely on
 timestamps alone.
 
+## Team
+
+```yaml
+team:
+  column: Labels            # any column; a repeated header is read in full
+  values:                   # <value in the export>: <team name>
+    Billing: Payments
+    Checkout: Payments
+    Infra: Platform
+  unmatched: Other          # or `exclude`; see below
+```
+
+Use this when one export holds several teams' (or work queues') issues and
+no single column already names the team. It fills `team_key` and
+`team_name` with the team name, so it can't be combined with either of them
+under `columns`. If a column does name the team, `team_key: <that column>`
+is all you need.
+
+`column` can be anything that tells the teams apart: labels, components, the
+tracker's project, a board or section, or the assignee (person → team). A
+row can hold several values there (Jira writes one `Labels` column per
+label); the **first entry in `values`, in the order you wrote them**, that
+equals any of the row's values wins. Put the more specific values first.
+
+A row that matches no entry is handled by `unmatched`:
+
+| `unmatched` | Rows matching no entry |
+|---|---|
+| *(not given)* | The import stops and lists their values with row counts, most frequent first, so you can add them to `values`. `(empty)` counts rows with nothing in the column. |
+| a team name, e.g. `Other` | Go to that team. |
+| `exclude` | Are dropped, and reported as `excluded … no team match`. |
+
+A team name can't be empty, contain a comma, or be `all`, `(none)` or
+`exclude`; two names that differ only by case are an error.
+
+Once a file holds more than one team, every analysis command asks which one
+you mean: `-teams Payments`, or `-teams all` to combine them (see the
+[README](../README.md#flags-every-analysis-command-shares)).
+
 ## Timestamps that depend on status
 
 ```yaml
@@ -184,6 +224,8 @@ columns.state_type: unknown target; valid targets: identifier, title, …
 columns.milestone_name.pick: must be first, last or join
 status.overrides["won't do"]: "cancelled" is not a status; use backlog, started, completed or canceled
 status.values: "Done" and "done" are the same value
+team: can't be used together with columns.team_key
+team.values["B"]: "Platform" and "platform" are the same team; spell it one way
 timestamps.completed_at: also mapped under columns
 time_format: required because columns.created_at is a timestamp
 timezone: unknown time zone "Mountain"
@@ -199,6 +241,7 @@ columns.milestone_name: column "Fix versions" appears 2 times; add pick: first, 
 identifier: empty on 2 rows (rows 5, 9)
 identifier: "DEMO-3" appears on rows 4 and 12
 created_at (column "Created"): 3 values match no time_format, e.g. row 7 "2026-10-22"
+team: 9 rows match no entry in team.values; values in column "Labels" on those rows: (empty) (6), "docs" (2), "misc" (1); add them to team.values, or set team.unmatched to a team name or to exclude
 status: 2 rows match no rule: "Paused" (1, row 8), "On Hold" (1, row 11)
 ```
 
@@ -206,6 +249,7 @@ status: 2 rows match no rule: "Paused" (1, row 8), "On Hold" (1, row 11)
 
 Every import prints what it read, dropped and imported; how each status
 was decided (` (override)` and ` (resolution)` mark the override rules);
+with a `team` rule, how many issues each team got and from which values;
 which column each timestamp came from; how many issues have each other
 field; and the same per-command readiness check `forecast check` prints.
 

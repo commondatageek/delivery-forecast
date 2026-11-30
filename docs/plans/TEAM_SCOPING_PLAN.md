@@ -1,6 +1,6 @@
 # Implementation plan: team scoping
 
-Status: **Phases A and B implemented** (2026-11-29); Phases C and D planned.
+Status: **Phases A, B and C implemented** (2026-11-29); Phase D planned.
 Written 2026-11-29.
 
 One file can hold several teams' (or work queues') issues — a Jira export of
@@ -204,7 +204,14 @@ and an unexported `scoped` slice hands the team-scoped issues to
 9. **Golden cases:** sim on `@M` without `-teams` (error), with one team,
    with `all`.
 
-### Phase C — the import `team` rule
+### Phase C — the import `team` rule — done
+
+As built: the golden cases use the synthetic fixture's repeated `Sprint`
+column (`team-jira-mapping.yaml`, `team-unmatched-jira-mapping.yaml`), so
+the fixture itself is unchanged. The web Import page shows the text report,
+so it needed no view change. `exclude` joined `all` and `(none)` as names a
+team can't have. A team the rule names but no row matched is reported with
+a count of 0.
 
 10. **`importmap.Parse`: `TeamRule`** (`Column`, `Values []TeamMatch` in YAML
     order, `Unmatched`, `ExcludeUnmatched`), strict keys, the validations in
